@@ -1616,7 +1616,7 @@ export class CityScene {
 
   /**
    * Tahap 3: Infill Urban Fabric, Distrik Komersial & Permukiman Jakarta Pusat Timur
-   * 1. Kawasan Kemayoran: Menara Apartemen Wisma Atlet & Ruko Niaga Grand Palace
+   * 1. Kawasan Kemayoran: Ruko Niaga Grand Palace & Golf Kemayoran (Wisma Atlet resmi memakai landmark #128 di Void J)
    * 2. Kawasan Senen & Kramat: Blok Grosir Pasar Senen (Blok III-VI), Ruko Kwitang, Sentra Kuliner Kramat & RSPAD Gatot Soebroto
    * 3. Kawasan Cikini & Salemba: Kampus IKJ, Gedung Metropole XXI (Megaria Art-Deco 1951), FKUI Salemba & RSCM
    * 4. Kawasan Passer Baroe & Sawah Besar: Arkade Toko Neoklasik, Gedung Kesenian Jakarta (GKJ 1821), & Kantor Filateli
@@ -1644,41 +1644,9 @@ export class CityScene {
     const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.85, roughness: 0.2 });
 
     // =========================================================================
-    // 1. KAWASAN KEMAYORAN: WISMA ATLET & RUKO NIAGA GRAND PALACE
+    // 1. KAWASAN KEMAYORAN: RUKO NIAGA GRAND PALACE & GOLF SPRINGHILL
+    // (Menara duplikat Wisma Atlet lama di X=232..350 dihapus; anchor resmi #128 berada di Void J [520.7, -608.4])
     // =========================================================================
-    // Menara Kembar Wisma Atlet Kemayoran (Tower C1, C2, D10)
-    const kemayoranTowers = [
-      { x: 335, z: -635, w: 22, d: 20, h: 84 },
-      { x: 345, z: -575, w: 24, d: 20, h: 92 },
-      { x: 350, z: -675, w: 22, d: 22, h: 76 },
-      { x: 232, z: -630, w: 20, d: 18, h: 72 }
-    ];
-
-    kemayoranTowers.forEach((t) => {
-      const towerGroup = new THREE.Group();
-      towerGroup.position.set(t.x, 0, t.z);
-
-      const tower = new THREE.Mesh(new THREE.BoxGeometry(t.w, t.h, t.d), whiteWallMat);
-      tower.position.y = t.h * 0.5;
-      tower.castShadow = true;
-      tower.receiveShadow = true;
-      towerGroup.add(tower);
-
-      const floors = Math.floor(t.h / 7.5);
-      for (let f = 1; f < floors; f++) {
-        const band = new THREE.Mesh(new THREE.BoxGeometry(t.w + 0.4, 1.2, t.d + 0.4), glassModernMat);
-        band.position.y = f * 7.5;
-        towerGroup.add(band);
-      }
-
-      const crown = new THREE.Mesh(new THREE.BoxGeometry(t.w * 0.7, 4.5, t.d * 0.7), greyWallMat);
-      crown.position.y = t.h + 2.25;
-      crown.castShadow = true;
-      towerGroup.add(crown);
-
-      this.proceduralGroup.add(towerGroup);
-    });
-
     // Ruko Komersial Grand Palace Kemayoran (5 lantai, 18m)
     for (let z = -430; z >= -490; z -= 16) {
       const rukoWest = new THREE.Mesh(new THREE.BoxGeometry(16, 18, 12), creamWallMat);
@@ -1994,46 +1962,11 @@ export class CityScene {
       }
     };
 
-    // 1. Koridor Utama Poros Sisingamangaraja & Panglima Polim
-    // Waypoints from Bundaran Senayan to Blok M & Panglima Polim Selatan
-    const mainCorridorPoints = [
-      [-316, 478],     // Bundaran Senayan
-      [-322, 515],     // Portal Transisi MRT
-      [-330, 560],     // Masjid Al-Azhar
-      [-339.1, 599.0], // Sekretariat ASEAN
-      [-347.5, 631.6], // Simpang CSW ASEAN
-      [-351.8, 660.0], // Kejaksaan Agung & M Bloc
-      [-357.4, 702.5], // Stasiun MRT Blok M BCA & Plaza Blok M
-      [-364.0, 750.0]  // Menuju Barito / Fatmawati
-    ];
-
-    for (let i = 0; i < mainCorridorPoints.length - 1; i++) {
-      const [x1, z1] = mainCorridorPoints[i];
-      const [x2, z2] = mainCorridorPoints[i + 1];
-      buildRoadSegment(x1, z1, x2, z2, 22, true);
-    }
-
-    // 2. Poros Barat-Timur Simpang CSW: Jl. Kyai Maja & Jl. Trunojoyo
-    const cswCrossPoints = [
-      [-450, 631.6],   // Barito / Taman Ayodya Barat
-      [-347.5, 631.6], // CSW Hub Center
-      [-210, 631.6]    // Depan Mabes Polri & Wolter Monginsidi
-    ];
-    for (let i = 0; i < cswCrossPoints.length - 1; i++) {
-      const [x1, z1] = cswCrossPoints[i];
-      const [x2, z2] = cswCrossPoints[i + 1];
-      buildRoadSegment(x1, z1, x2, z2, 18, false);
-    }
-
-    // 3. Koridor Niaga Jl. Melawai Raya
-    buildRoadSegment(-364, 706.8, -270, 706.8, 15, false);
-
-    // Jalan Falatehan / Sultan Hasanuddin (Sisi Timur M Bloc)
-    buildRoadSegment(-303.8, 650, -303.8, 715, 14, false);
-
-    // 4. Koridor Diagonal Senopati - Suryo (Konektor SCBD ke Kebayoran Baru)
-    buildRoadSegment(-325, 525, -210, 505, 14, false); // Senopati Barat
-    buildRoadSegment(-210, 505, -170, 555, 14, false); // Menuju Jl. Suryo
+    // 1-4. Jalan arteri permukaan Sisingamangaraja, Senopati, Kyai Maja, Melawai,
+    // dan Panglima Polim kini ditangani langsung oleh Core OSM (Z <= 608) & VOID_I_OSM
+    // (X <= -240) agar tidak menumpuk jalur manual. Segmen pendek Jl. Trunojoyo di timur
+    // batas Void I (-240 -> -210) dipertahankan sebagai penghubung ke Wolter Monginsidi.
+    buildRoadSegment(-240, 631.6, -210, 631.6, 15, false);
 
     // 5. Viaduk Jalur Rel Layang MRT Jakarta (Elevated Guideway)
     // A. Portal Transisi Keluar Terowongan Senayan (Underground Portal)
@@ -2160,23 +2093,7 @@ export class CityScene {
     });
     this.proceduralGroup.add(tjFlyoverGroup);
 
-    // 7. Sistem Penerangan PJU (Street Lamps) Koridor Sisingamangaraja & CSW
-    for (let z = 485; z <= 745; z += 35) {
-      // Interpolate X along Sisingamangaraja / Panglima Polim
-      const t = (z - 485) / 260;
-      const x = -316 + t * (-364 - (-316));
-      this.createStreetLamp(x - 14.5, z, true);
-      this.createStreetLamp(x + 14.5, z, false);
-    }
-
-    // PJU along Trunojoyo - Kyai Maja
-    for (let x = -430; x <= -230; x += 40) {
-      if (Math.abs(x - (-347.5)) < 24) continue;
-      this.createStreetLamp(x, 631.6 - 11.5, true);
-      this.createStreetLamp(x, 631.6 + 11.5, false);
-    }
-
-    // 8. Pohon Peneduh Boulevard Kebayoran Baru
+    // 7-8. Pohon Peneduh Boulevard Kebayoran Baru (PJU ditangani Void I OSM agar selaras lebar jalan)
     const foliageMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.85 });
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x543d2b, roughness: 0.9 });
     for (let z = 490; z <= 740; z += 22) {
@@ -2186,73 +2103,12 @@ export class CityScene {
       this.createTree(x + 15.5, z, foliageMat, trunkMat, 1.1);
     }
 
-    // =========================================================================
-    // 9. Jalan Tol Lingkar Luar Jakarta (Tol JORR TB Simatupang)
-    // =========================================================================
-    const highwayMat = new THREE.MeshStandardMaterial({
-      color: 0x0f172a,
-      roughness: 0.72,
-      metalness: 0.15
-    });
+    // 9. Material penghalang beton tetap dipakai oleh flyover & MRT; pelat Tol JORR palsu
+    // pada Z=1035..1065 dihapus karena jalur Tol JORR TB Simatupang asli berada di Z=1375..1553 (Void I & H).
     const jerseyBarrierMat = new THREE.MeshStandardMaterial({
       color: 0x64748b,
       roughness: 0.6
     });
-
-    const jorrWaypoints = [
-      [-490.0, 1035.0], // Barat Lebak Bulus
-      [-382.0, 1045.0], // Simpang Fatmawati
-      [-330.0, 1060.0], // Cilandak / South Quarter
-      [-260.0, 1062.0], // Citos / Antasari Interchange
-      [-140.0, 1065.0], // Ampera / Cilandak KKO
-      [0.0, 1065.0],    // Ragunan / Warung Jati
-      [120.0, 1065.0]   // TB Simatupang Timur / Tanjung Barat
-    ];
-
-    for (let i = 0; i < jorrWaypoints.length - 1; i++) {
-      const [x1, z1] = jorrWaypoints[i];
-      const [x2, z2] = jorrWaypoints[i + 1];
-      const dx = x2 - x1;
-      const dz = z2 - z1;
-      const len = Math.hypot(dx, dz);
-      const angle = Math.atan2(dx, dz);
-      const mx = (x1 + x2) * 0.5;
-      const mz = (z1 + z2) * 0.5;
-
-      // Tol JORR 6-Lane Expressway Bed (Width 24m)
-      const tollRoad = new THREE.Mesh(new THREE.BoxGeometry(24, 0.45, len + 0.4), highwayMat);
-      tollRoad.position.set(mx, 0.225, mz);
-      tollRoad.rotation.y = angle;
-      tollRoad.receiveShadow = true;
-      this.proceduralGroup.add(tollRoad);
-
-      // Central Concrete Jersey Barrier Median
-      const medianBarrier = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.9, len + 0.4), jerseyBarrierMat);
-      medianBarrier.position.set(mx, 0.65, mz);
-      medianBarrier.rotation.y = angle;
-      this.proceduralGroup.add(medianBarrier);
-
-      // Outer Guardrails / Concrete Parapets
-      [-11.6, 11.6].forEach((dir) => {
-        const outerBarrier = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, len + 0.4), jerseyBarrierMat);
-        const perpX = Math.cos(angle) * dir;
-        const perpZ = -Math.sin(angle) * dir;
-        outerBarrier.position.set(mx + perpX, 0.6, mz + perpZ);
-        outerBarrier.rotation.y = angle;
-        this.proceduralGroup.add(outerBarrier);
-      });
-
-      // Parallel Frontage Arterial Road TB Simatupang (North & South 2-Lane Frontage)
-      [-17.5, 17.5].forEach((sideOffset) => {
-        const frontage = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.25, len + 0.4), roadMat);
-        const perpX = Math.cos(angle) * sideOffset;
-        const perpZ = -Math.sin(angle) * sideOffset;
-        frontage.position.set(mx + perpX, 0.125, mz + perpZ);
-        frontage.rotation.y = angle;
-        frontage.receiveShadow = true;
-        this.proceduralGroup.add(frontage);
-      });
-    }
 
     // =========================================================================
     // 10. Simpang Susun Pancoran & Koridor MT Haryono - Gatot Subroto Timur
@@ -2376,12 +2232,7 @@ export class CityScene {
       }
     }
 
-    // Jalan RS Fatmawati Arteri Bawah (Blok M -> Fatmawati)
-    for (let i = 0; i < mrtSouthExtensionPoints.length - 2; i++) {
-      const [x1, z1] = mrtSouthExtensionPoints[i];
-      const [x2, z2] = mrtSouthExtensionPoints[i + 1];
-      buildRoadSegment(x1, z1, x2, z2, 20, false);
-    }
+    // Jalan RS Fatmawati permukaan sudah dirender oleh VOID_I_OSM; tidak perlu pelat manual berulang.
 
     // =========================================================================
     // 12. Viaduk Layang Jalur LRT Jabodebek (MT Haryono - Pancoran - Kuningan)
@@ -2508,14 +2359,8 @@ export class CityScene {
     this.addRoundaboutRing(-515.0, 915.0, 15.0, 23.5, roadMat, sidewalkMat);
 
     // =========================================================================
-    // 15. Sistem PJU & Penghijauan Palem Koridor Selatan (Pancoran, Simatupang, Pondok Indah)
+    // 15. Sistem PJU & Penghijauan Palem Koridor Selatan (Pondok Indah & Pancoran)
     // =========================================================================
-    // PJU & Palem sepanjang Tol JORR TB Simatupang
-    for (let x = -480; x <= 100; x += 45) {
-      this.createStreetLamp(x, 1065 - 13.5, true);
-      this.createStreetLamp(x, 1065 + 13.5, false);
-    }
-
     // PJU & Palem sepanjang Metro Pondok Indah
     for (let z = 720; z <= 980; z += 32) {
       const t = (z - 720) / 260;
@@ -3038,41 +2883,7 @@ export class CityScene {
 
     this.proceduralGroup.add(rsupGroup);
 
-    // =========================================================================
-    // 11. HUTAN KOTA TAMAN MARGASATWA RAGUNAN ([45, 0, 1065])
-    // =========================================================================
-    const ragunanGroup = new THREE.Group();
-    ragunanGroup.position.set(45, 0, 1065);
-
-    // Vast Forest Green Lawn Base (147 Hectares Park representation)
-    const ragunanBase = new THREE.Mesh(new THREE.BoxGeometry(85, 0.35, 75), grassMat);
-    ragunanBase.position.y = 0.175;
-    ragunanBase.receiveShadow = true;
-    ragunanGroup.add(ragunanBase);
-
-    // Natural Safari Lake
-    const ragunanLake = new THREE.Mesh(new THREE.CylinderGeometry(18, 18, 0.4, 24), waterMat);
-    ragunanLake.position.set(-12, 0.25, 0);
-    ragunanGroup.add(ragunanLake);
-
-    // Schmutzer Primate Center Glass Pavilion
-    const schmutzerDome = new THREE.Mesh(
-      new THREE.SphereGeometry(11, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.7, metalness: 0.8 })
-    );
-    schmutzerDome.position.set(18, 0.2, 0);
-    ragunanGroup.add(schmutzerDome);
-
-    // Dense Rainforest Canopy
-    const deepForestMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.9 });
-    for (let rx = -35; rx <= 35; rx += 14) {
-      for (let rz = -30; rz <= 30; rz += 14) {
-        if (Math.hypot(rx - (-12), rz) > 18 && Math.hypot(rx - 18, rz) > 12) {
-          this.createTree(45 + rx, 1065 + rz, deepForestMat, timberMat, 1.4);
-        }
-      }
-    }
-    this.proceduralGroup.add(ragunanGroup);
+    // (Hutan Kota Ragunan palsu di [45, 1065] dihapus; Taman Margasatwa Ragunan asli #116 berada di [-43.0, 0, 1655.0] Void H)
 
     // =========================================================================
     // 12. SMESCO INDONESIA (SME TOWER) & KOMPLEKS BIDAKARA ([195, 0, 465])
@@ -3709,8 +3520,7 @@ export class CityScene {
     // =========================================================================
     // 4. POROS ARTERI UTAMA JAKARTA BARAT
     // =========================================================================
-    // A. Jl. Daan Mogot (Poros Barat Grogol -> Pesing -> Cengkareng)
-    addRoad(-484, -403, -650, -420, 24, true, 3.5); // Simpang Grogol ke Pesing
+    // A. Jl. Daan Mogot (mulai batas barat Core OSM di X=-650 -> Pesing -> Cengkareng; Grogol ditangani Core OSM)
     addRoad(-650, -420, -880, -435, 24, true, 3.5); // Pesing ke Taman Kota
     addRoad(-880, -435, -1250, -450, 24, true, 3.5); // Taman Kota ke Cengkareng / Daan Mogot Barat
 
@@ -3741,9 +3551,9 @@ export class CityScene {
     addRoad(-160, -660, -80, -660, 16, false); // Jl. Kemenangan / Petak Sembilan
     addRoad(-120, -640, -320, -640, 18, false); // Jl. Mangga Besar Raya Barat
 
-    // E. Jaringan Jalan Sekunder & Penghubung Void A (Jakarta Barat Tengah)
-    // 1. Jl. Greenville Raya & Jl. Taman Ratu Indah (Tanjung Duren -> Sentra Kuliner -> IPEKA -> Jl. Panjang)
-    addRoad(-580, -180, -680, -170, 16, false); // Tanjung Duren Barat ke Sentra Kuliner Greenville
+    // E. Jaringan Jalan Sekunder & Penghubung Void A (segmen di luar batas Core OSM X <= -650)
+    // 1. Jl. Greenville Raya & Jl. Taman Ratu Indah (Batas Core OSM -> Sentra Kuliner -> IPEKA -> Jl. Panjang)
+    addRoad(-650, -173, -680, -170, 16, false); // Masuk barat ke Sentra Kuliner Greenville
     addRoad(-680, -170, -775, -180, 16, false); // Sentra Kuliner ke Jl. Panjang
     addRoad(-680, -170, -710, -210, 14, false); // Cabang ke Kampus IPEKA Greenville
     addRoad(-680, -170, -680, -280, 14, false); // Jl. Taman Ratu Indah ke utara (arah Daan Mogot)
@@ -3752,20 +3562,18 @@ export class CityScene {
     addRoad(-775, -260, -860, -240, 16, true, 2.0); // Depan RS Graha Kedoya ke Kali Pesanggrahan
     addRoad(-860, -240, -950, -220, 16, true, 2.0); // Sunrise Garden ke Puri Kencana
 
-    // 3. Jl. Pos Pengumben Raya (Poros Arteri 4-Lajur Palmerah/Kebayoran -> Kebon Jeruk -> Joglo)
-    addRoad(-580, 210, -775, 210, 20, true, 2.5); // Palmerah ke Sentra Pos Pengumben
+    // 3. Jl. Pos Pengumben Raya (Poros Arteri 4-Lajur Batas Core -> Kebon Jeruk -> Joglo)
+    addRoad(-650, 210, -775, 210, 20, true, 2.5); // Batas barat Core ke Sentra Pos Pengumben
     addRoad(-775, 210, -1040, 210, 20, true, 2.5); // Sentra Pos Pengumben ke Joglo / Srengseng
 
     // 4. Jl. Perjuangan & Akses Underpass Tol Kebon Jeruk
     addRoad(-650, -45, -720, -45, 16, false); // Perpanjangan Jl. Perjuangan timur ke Kemanggisan
     addRoad(-830, -45, -920, -45, 16, false); // Akses barat gerbang tol Kebon Jeruk ke Kedoya Selatan
 
-    // 5. Jl. Kebon Jeruk Raya / Kemanggisan Ilir (BINUS -> Sukabumi Utara -> Jl. Panjang)
-    addRoad(-480, 20, -650, 40, 15, false); // Dari BINUS Kemanggisan ke Sukabumi Utara
+    // 5. Jl. Kebon Jeruk Raya / Kemanggisan Ilir (Sukabumi Utara -> Jl. Panjang; bagian timur di Core OSM)
     addRoad(-650, 40, -775, 50, 15, false); // Sukabumi Utara ke Jl. Panjang / MNC Studios
 
-    // 6. Akses Lingkar Taman Cattleya & Simpang Tomang Barat
-    addRoad(-480, -110, -580, -110, 18, true, 2.0); // S. Parman ke Tanjung Duren melintasi Taman Cattleya
+    // 6. Akses Lingkar Taman Cattleya & Simpang Tomang Barat (permukaan ditangani Core OSM S. Parman)
 
     // =========================================================================
     // 5. TATA AIR & KANAL PENGENDALI BANJIR JAKARTA BARAT
@@ -22666,12 +22474,14 @@ export class CityScene {
       // 22. Flyover Simpang Lima Senen (Elevated Overpass, y=7.8)
       { x1: 288.0, y: 7.8, z1: -230, x2: 288.0, y: 7.8, z2: -345, count: 3, speedBoost: 1.25 },
       { x1: 293.0, y: 7.8, z1: -345, x2: 293.0, y: 7.8, z2: -230, count: 3, speedBoost: 1.25 },
-      // 23. Jalan Tol JORR TB Simatupang - Jalur Cepat Timur & Barat (y=0.225)
-      { x1: -490.0, y: 0.225, z1: 1035.0, x2: 120.0, y: 0.225, z2: 1065.0, count: 8, speedBoost: 1.45 },
-      { x1: 120.0, y: 0.225, z1: 1065.0, x2: -490.0, y: 0.225, z2: 1035.0, count: 8, speedBoost: 1.45 },
-      // 24. TransJakarta Koridor 6 (Ragunan - Mampang - Rasuna Said Hub)
-      { x1: 45.0, z1: 1065.0, x2: 135.0, z2: 435.0, count: 4, isBus: true, busColor: 0x0284c7, speedBoost: 1.1 },
-      { x1: 135.0, z1: 435.0, x2: 45.0, z2: 1065.0, count: 4, isBus: true, busColor: 0x0284c7, speedBoost: 1.1 },
+      // 23. Jalan Tol JORR TB Simatupang - Jalur Cepat Timur & Barat (koridor OSM asli Z=1376..1553)
+      { x1: -550.0, y: 0.28, z1: 1378.0, x2: -240.0, y: 0.28, z2: 1376.0, count: 5, speedBoost: 1.45 },
+      { x1: -240.0, y: 0.28, z1: 1376.0, x2: 380.0, y: 0.28, z2: 1553.0, count: 5, speedBoost: 1.45 },
+      { x1: 380.0, y: 0.28, z1: 1553.0, x2: -240.0, y: 0.28, z2: 1376.0, count: 5, speedBoost: 1.45 },
+      { x1: -240.0, y: 0.28, z1: 1376.0, x2: -550.0, y: 0.28, z2: 1378.0, count: 5, speedBoost: 1.45 },
+      // 24. TransJakarta Koridor 6 (Ragunan - Mampang - Rasuna Said Hub) — arahkan ke Ragunan asli [-43, 1655]
+      { x1: -43.0, z1: 1655.0, x2: 135.0, z2: 435.0, count: 4, isBus: true, busColor: 0x0284c7, speedBoost: 1.1 },
+      { x1: 135.0, z1: 435.0, x2: -43.0, z2: 1655.0, count: 4, isBus: true, busColor: 0x0284c7, speedBoost: 1.1 },
       // 25. TransJakarta Koridor 9 (Pinang Ranti - Pancoran - Semanggi)
       { x1: 360.0, z1: 515.0, x2: 135.0, z2: 435.0, count: 4, isBus: true, busColor: 0x0284c7, speedBoost: 1.15 },
       { x1: 135.0, z1: 435.0, x2: 360.0, z2: 515.0, count: 4, isBus: true, busColor: 0x0284c7, speedBoost: 1.15 },

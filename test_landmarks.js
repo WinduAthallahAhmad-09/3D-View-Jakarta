@@ -241,8 +241,8 @@ assert.ok(
   'CityScene.js missing buildCentralJakartaEastInfillAndDistricts method'
 );
 assert.ok(
-  citySceneContent.includes('Wisma Atlet Kemayoran'),
-  'CityScene.js missing Wisma Atlet Kemayoran'
+  citySceneContent.includes('Grand Palace Kemayoran'),
+  'CityScene.js missing Grand Palace Kemayoran infill'
 );
 assert.ok(
   citySceneContent.includes('RSPAD Gatot Soebroto'),
@@ -307,10 +307,10 @@ assert.ok(landmarkModelsContent.includes('createPondokIndahMall'), 'LandmarkMode
 assert.ok(landmarkModelsContent.includes('createStasiunMRTFatmawati'), 'LandmarkModels.js missing createStasiunMRTFatmawati');
 assert.ok(landmarkModelsContent.includes('createKemangVillage'), 'LandmarkModels.js missing createKemangVillage');
 
-// Check 12: Tahap 2 Infrastruktur Jalan Tol JORR, Simpang Susun & Viaduk Transit Jakarta Selatan
+// Check 12: Tahap 2 Infrastruktur Simpang Susun & Viaduk Transit Jakarta Selatan
 assert.ok(
-  citySceneContent.includes('Jalan Tol Lingkar Luar Jakarta (Tol JORR TB Simatupang)'),
-  'CityScene.js missing Tol JORR TB Simatupang'
+  citySceneContent.includes('Tol JORR TB Simatupang asli berada di Z=1375..1553'),
+  'CityScene.js must defer Tol JORR surface roadbed to real OSM Void I & H'
 );
 assert.ok(
   citySceneContent.includes('Simpang Susun Pancoran & Koridor MT Haryono'),
@@ -371,8 +371,8 @@ assert.ok(
   'CityScene.js missing RSUP Fatmawati'
 );
 assert.ok(
-  citySceneContent.includes('HUTAN KOTA TAMAN MARGASATWA RAGUNAN'),
-  'CityScene.js missing Taman Margasatwa Ragunan forest & lake'
+  !citySceneContent.includes('const ragunanGroup ='),
+  'CityScene.js must not keep the legacy fake Ragunan park at [45, 1065]'
 );
 assert.ok(
   citySceneContent.includes('SMESCO INDONESIA (SME TOWER) & KOMPLEKS BIDAKARA'),
