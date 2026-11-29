@@ -550,6 +550,8 @@ const SEAM_N_J = { axis: 'z', value: -615, min: 317, max: 960 };
 const SEAM_N_F = { axis: 'x', value: 960, min: -150, max: 560 };
 const SEAM_O_H = { axis: 'z', value: 2230, min: -240, max: 380 };
 const SEAM_O_G = { axis: 'x', value: 380, min: 2230, max: 2710 };
+const SEAM_HG = { axis: 'x', value: 380, min: 1375, max: 2230 };
+const SEAM_HI = { axis: 'x', value: -240, min: 1120, max: 1460 };
 
 // Jahit ujung utara rel Senen-Kemayoran bangun-tangan (255, -670) ke ujung
 // selatan dataset KRL Tanjung Priuk-Kemayoran (222,6, -615,2).
@@ -1265,29 +1267,31 @@ export class CityScene {
       const mx = (x1 + x2) * 0.5;
       const mz = (z1 + z2) * 0.5;
 
-      // Asphalt
-      const road = new THREE.Mesh(new THREE.BoxGeometry(roadWidth, 0.22, len + 0.3), roadMat);
-      road.position.set(mx, 0.11, mz);
+      // Asphalt (top=0.26 di atas trotoar 0.22 agar bebas speedbump di simpang)
+      const road = new THREE.Mesh(new THREE.BoxGeometry(roadWidth, 0.26, len + 0.15), roadMat);
+      road.position.set(mx, 0.13, mz);
       road.rotation.y = angle;
       road.receiveShadow = true;
       this.proceduralGroup.add(road);
 
-      // Sidewalks
-      const swWidth = 3.2;
-      [-1, 1].forEach((dir) => {
-        const sw = new THREE.Mesh(new THREE.BoxGeometry(swWidth, 0.35, len + 0.3), sidewalkMat);
-        const perpX = Math.cos(angle) * (roadWidth * 0.5 + swWidth * 0.5) * dir;
-        const perpZ = -Math.sin(angle) * (roadWidth * 0.5 + swWidth * 0.5) * dir;
-        sw.position.set(mx + perpX, 0.175, mz + perpZ);
-        sw.rotation.y = angle;
-        sw.receiveShadow = true;
-        this.proceduralGroup.add(sw);
-      });
+      // Sidewalks hanya untuk koridor lebar >= 12 dan flush top=0.22
+      if (roadWidth >= 12) {
+        const swWidth = 3.2;
+        [-1, 1].forEach((dir) => {
+          const sw = new THREE.Mesh(new THREE.BoxGeometry(swWidth, 0.22, len), sidewalkMat);
+          const perpX = Math.cos(angle) * (roadWidth * 0.5 + swWidth * 0.5) * dir;
+          const perpZ = -Math.sin(angle) * (roadWidth * 0.5 + swWidth * 0.5) * dir;
+          sw.position.set(mx + perpX, 0.11, mz + perpZ);
+          sw.rotation.y = angle;
+          sw.receiveShadow = true;
+          this.proceduralGroup.add(sw);
+        });
+      }
 
       // Median
       if (hasMedian && roadWidth >= 16) {
-        const median = new THREE.Mesh(new THREE.BoxGeometry(medianWidth, 0.32, len), medianGrassMat);
-        median.position.set(mx, 0.16, mz);
+        const median = new THREE.Mesh(new THREE.BoxGeometry(medianWidth, 0.4, len), medianGrassMat);
+        median.position.set(mx, 0.2, mz);
         median.rotation.y = angle;
         median.receiveShadow = true;
         this.proceduralGroup.add(median);
@@ -1958,29 +1962,31 @@ export class CityScene {
       const mx = (x1 + x2) * 0.5;
       const mz = (z1 + z2) * 0.5;
 
-      // Road Asphalt
-      const road = new THREE.Mesh(new THREE.BoxGeometry(roadWidth, 0.25, len + 0.4), roadMat);
-      road.position.set(mx, 0.125, mz);
+      // Road Asphalt (top=0.26 di atas trotoar 0.22 agar persimpangan rapi)
+      const road = new THREE.Mesh(new THREE.BoxGeometry(roadWidth, 0.26, len + 0.15), roadMat);
+      road.position.set(mx, 0.13, mz);
       road.rotation.y = angle;
       road.receiveShadow = true;
       this.proceduralGroup.add(road);
 
-      // Left & Right Sidewalks
-      const swWidth = 3.6;
-      [-1, 1].forEach((dir) => {
-        const sw = new THREE.Mesh(new THREE.BoxGeometry(swWidth, 0.4, len + 0.4), sidewalkMat);
-        const perpX = Math.cos(angle) * (roadWidth * 0.5 + swWidth * 0.5) * dir;
-        const perpZ = -Math.sin(angle) * (roadWidth * 0.5 + swWidth * 0.5) * dir;
-        sw.position.set(mx + perpX, 0.2, mz + perpZ);
-        sw.rotation.y = angle;
-        sw.receiveShadow = true;
-        this.proceduralGroup.add(sw);
-      });
+      // Left & Right Sidewalks flush top=0.22 untuk koridor >= 12
+      if (roadWidth >= 12) {
+        const swWidth = 3.2;
+        [-1, 1].forEach((dir) => {
+          const sw = new THREE.Mesh(new THREE.BoxGeometry(swWidth, 0.22, len), sidewalkMat);
+          const perpX = Math.cos(angle) * (roadWidth * 0.5 + swWidth * 0.5) * dir;
+          const perpZ = -Math.sin(angle) * (roadWidth * 0.5 + swWidth * 0.5) * dir;
+          sw.position.set(mx + perpX, 0.11, mz + perpZ);
+          sw.rotation.y = angle;
+          sw.receiveShadow = true;
+          this.proceduralGroup.add(sw);
+        });
+      }
 
       // Center Green Median Island
       if (hasMedian && roadWidth >= 18) {
         const medianW = 2.4;
-        const median = new THREE.Mesh(new THREE.BoxGeometry(medianW, 0.38, len), medianGrassMat);
+        const median = new THREE.Mesh(new THREE.BoxGeometry(medianW, 0.4, len), medianGrassMat);
         median.position.set(mx, 0.2, mz);
         median.rotation.y = angle;
         median.receiveShadow = true;
@@ -3332,24 +3338,16 @@ export class CityScene {
       const dx = x2 - x1;
       const dz = z2 - z1;
       const len = Math.hypot(dx, dz);
+      if (len < 0.5) return;
       const angle = Math.atan2(dx, dz);
       const mx = (x1 + x2) * 0.5;
       const mz = (z1 + z2) * 0.5;
 
-      // Asphalt
-      roadGeos.push(makeBox(roadWidth, 0.25, len + 0.4, mx, 0.125, mz, angle));
-
-      // Sidewalks
-      const swWidth = 3.2;
-      [-1, 1].forEach((dir) => {
-        const perpX = Math.cos(angle) * (roadWidth * 0.5 + swWidth * 0.5) * dir;
-        const perpZ = -Math.sin(angle) * (roadWidth * 0.5 + swWidth * 0.5) * dir;
-        swGeos.push(makeBox(swWidth, 0.4, len + 0.4, mx + perpX, 0.2, mz + perpZ, angle));
-      });
+      this.appendCleanRoadSegment(roadGeos, swGeos, x1, z1, x2, z2, roadWidth, roadWidth >= 12);
 
       // Green median
       if (hasMedian) {
-        medianGeos.push(makeBox(medianWidth, 0.45, len + 0.2, mx, 0.225, mz, angle));
+        medianGeos.push(makeBox(medianWidth, 0.45, len + 0.1, mx, 0.225, mz, angle));
       }
     };
 
@@ -3584,24 +3582,16 @@ export class CityScene {
       const dx = x2 - x1;
       const dz = z2 - z1;
       const len = Math.hypot(dx, dz);
+      if (len < 0.5) return;
       const angle = Math.atan2(dx, dz);
       const mx = (x1 + x2) * 0.5;
       const mz = (z1 + z2) * 0.5;
 
-      // Asphalt
-      roadGeos.push(makeBox(roadWidth, 0.25, len + 0.4, mx, 0.125, mz, angle));
-
-      // Sidewalks
-      const swWidth = 3.2;
-      [-1, 1].forEach((dir) => {
-        const perpX = Math.cos(angle) * (roadWidth * 0.5 + swWidth * 0.5) * dir;
-        const perpZ = -Math.sin(angle) * (roadWidth * 0.5 + swWidth * 0.5) * dir;
-        swGeos.push(makeBox(swWidth, 0.4, len + 0.4, mx + perpX, 0.2, mz + perpZ, angle));
-      });
+      this.appendCleanRoadSegment(roadGeos, swGeos, x1, z1, x2, z2, roadWidth, roadWidth >= 12);
 
       // Green median
       if (hasMedian) {
-        medianGeos.push(makeBox(medianWidth, 0.45, len + 0.2, mx, 0.225, mz, angle));
+        medianGeos.push(makeBox(medianWidth, 0.45, len + 0.1, mx, 0.225, mz, angle));
       }
     };
 
@@ -3931,20 +3921,11 @@ export class CityScene {
       const mx = (x1 + x2) * 0.5;
       const mz = (z1 + z2) * 0.5;
 
-      // Road asphalt surface
-      roadGeos.push(makeBox(roadWidth, 0.22, len + 0.3, mx, 0.11, mz, angle));
-
-      // Sidewalks on left and right
-      const swWidth = 3.2;
-      [-1, 1].forEach((dir) => {
-        const perpX = Math.cos(angle) * (roadWidth * 0.5 + swWidth * 0.5) * dir;
-        const perpZ = -Math.sin(angle) * (roadWidth * 0.5 + swWidth * 0.5) * dir;
-        swGeos.push(makeBox(swWidth, 0.35, len + 0.3, mx + perpX, 0.175, mz + perpZ, angle));
-      });
+      this.appendCleanRoadSegment(roadGeos, swGeos, x1, z1, x2, z2, roadWidth, roadWidth >= 12);
 
       // Center median
       if (hasMedian && roadWidth >= 16) {
-        medianGeos.push(makeBox(medianWidth, 0.32, len, mx, 0.16, mz, angle));
+        medianGeos.push(makeBox(medianWidth, 0.4, len, mx, 0.2, mz, angle));
       }
     };
 
@@ -4950,28 +4931,16 @@ export class CityScene {
     };
 
     const addRoadPolyline = (points, width, hasMedian = false, hasSidewalk = true) => {
-      for (let i = 0; i < points.length - 1; i++) {
-        const [x1, z1] = points[i];
-        const [x2, z2] = points[i + 1];
-        const dx = x2 - x1;
-        const dz = z2 - z1;
-        const len = Math.hypot(dx, dz);
-        if (len < 0.5) continue;
-        const angle = Math.atan2(dx, dz);
-        const mx = (x1 + x2) * 0.5;
-        const mz = (z1 + z2) * 0.5;
-
-        roadGeos.push(makeBox(width, 0.25, len + 0.8, mx, 0.125, mz, angle));
-        if (hasMedian) {
-          medianGeos.push(makeBox(3.4, 0.45, len + 0.6, mx, 0.225, mz, angle));
-        }
-        if (hasSidewalk) {
-          const sw = width >= 14 ? 2.8 : 2.2;
-          [-1, 1].forEach((dir) => {
-            const px = Math.cos(angle) * (width * 0.5 + sw * 0.5) * dir;
-            const pz = -Math.sin(angle) * (width * 0.5 + sw * 0.5) * dir;
-            sidewalkGeos.push(makeBox(sw, 0.4, len + 0.8, mx + px, 0.2, mz + pz, angle));
-          });
+      this.appendCleanRoadPolyline(roadGeos, sidewalkGeos, points, width, hasSidewalk);
+      if (hasMedian) {
+        for (let i = 0; i < points.length - 1; i++) {
+          const [x1, z1] = points[i];
+          const [x2, z2] = points[i + 1];
+          const dx = x2 - x1;
+          const dz = z2 - z1;
+          const len = Math.hypot(dx, dz);
+          if (len < 0.5) continue;
+          medianGeos.push(makeBox(3.4, 0.45, len + 0.1, (x1 + x2) * 0.5, 0.225, (z1 + z2) * 0.5, Math.atan2(dx, dz)));
         }
       }
     };
@@ -5082,8 +5051,9 @@ export class CityScene {
     addPathPolyline(offsetPolyline(waterway.points, waterway.width * 0.5 + 5), 3.4);
     addPathPolyline(offsetPolyline(waterway.points, -(waterway.width * 0.5 + 5)), 3.4);
 
-    const roads = VOID_B_OSM.roads.map((road) => ({
+    const roads = this.prepareCleanOsmRoads(VOID_B_OSM.roads, { excludeBusway: true, minLength: 4.0 }).map((road) => ({
       name: road.name,
+      type: road.type,
       width: road.width,
       median: road.median === true,
       points: road.points
@@ -5108,12 +5078,15 @@ export class CityScene {
     );
 
     roads.forEach((road) => {
-      addRoadPolyline(road.points, road.width, road.median, road.width >= 10);
+      const renderWidth = this.scaleOsmRoadWidth(road);
+      const isToll = road.type === 'motorway' || road.type === 'motorway_link';
+      addRoadPolyline(road.points, renderWidth, road.median, renderWidth >= 12.0 && !isToll);
     });
 
     // Jembatan otomatis pada setiap perpotongan jalan dengan Kanal Mookervaart.
     const crossings = [];
     roads.forEach((road) => {
+      const bridgeWidth = this.scaleOsmRoadWidth(road);
       for (let i = 0; i < road.points.length - 1; i++) {
         for (let j = 0; j < waterway.points.length - 1; j++) {
           const hit = segmentIntersection(
@@ -5126,7 +5099,7 @@ export class CityScene {
             road.points[i + 1][0] - road.points[i][0],
             road.points[i + 1][1] - road.points[i][1]
           );
-          crossings.push({ x: hit[0], z: hit[1], angle, width: road.width });
+          crossings.push({ x: hit[0], z: hit[1], angle, width: bridgeWidth });
         }
       }
     });
@@ -5271,25 +5244,7 @@ export class CityScene {
     };
 
     const addRoadPolyline = (points, width, hasSidewalk = true) => {
-      for (let i = 0; i < points.length - 1; i++) {
-        const [x1, z1] = points[i];
-        const [x2, z2] = points[i + 1];
-        const len = Math.hypot(x2 - x1, z2 - z1);
-        if (len < 0.5) continue;
-        const angle = Math.atan2(x2 - x1, z2 - z1);
-        const mx = (x1 + x2) * 0.5;
-        const mz = (z1 + z2) * 0.5;
-
-        roadGeos.push(makeBox(width, 0.25, len + 0.8, mx, 0.125, mz, angle));
-        if (hasSidewalk) {
-          const sw = width >= 14 ? 2.8 : 2.2;
-          [-1, 1].forEach((dir) => {
-            const px = Math.cos(angle) * (width * 0.5 + sw * 0.5) * dir;
-            const pz = -Math.sin(angle) * (width * 0.5 + sw * 0.5) * dir;
-            sidewalkGeos.push(makeBox(sw, 0.4, len + 0.8, mx + px, 0.2, mz + pz, angle));
-          });
-        }
-      }
+      this.appendCleanRoadPolyline(roadGeos, sidewalkGeos, points, width, hasSidewalk);
     };
 
     const addPathPolyline = (points, width) => {
@@ -5377,8 +5332,9 @@ export class CityScene {
       addPathPolyline(offsetPolyline(kaliAngke, (kaliWidth * 0.5 + 5) * side), 3.4);
     });
 
-    const roads = VOID_C_OSM.roads.map((road) => ({
+    const roads = this.prepareCleanOsmRoads(VOID_C_OSM.roads, { excludeBusway: true, minLength: 4.0 }).map((road) => ({
       name: road.name,
+      type: road.type,
       width: road.width,
       points: road.points
     }));
@@ -5389,7 +5345,9 @@ export class CityScene {
     );
 
     roads.forEach((road) => {
-      addRoadPolyline(road.points, road.width, road.width >= 10);
+      const renderWidth = this.scaleOsmRoadWidth(road);
+      const isToll = road.type === 'motorway' || road.type === 'motorway_link';
+      addRoadPolyline(road.points, renderWidth, renderWidth >= 12.0 && !isToll);
     });
 
     // Jembatan otomatis pada setiap perpotongan jalan dengan Kali Angke.
@@ -5397,6 +5355,7 @@ export class CityScene {
     // berfungsi sebagai penyeberangan.
     const crossings = [];
     roads.forEach((road) => {
+      const bridgeWidth = this.scaleOsmRoadWidth(road);
       for (let i = 0; i < road.points.length - 1; i++) {
         for (let j = 0; j < kaliAngke.length - 1; j++) {
           const hit = segmentIntersection(
@@ -5410,7 +5369,7 @@ export class CityScene {
             road.points[i + 1][0] - road.points[i][0],
             road.points[i + 1][1] - road.points[i][1]
           );
-          crossings.push({ x: hit[0], z: hit[1], angle, width: road.width });
+          crossings.push({ x: hit[0], z: hit[1], angle, width: bridgeWidth });
         }
       }
     });
@@ -5438,8 +5397,9 @@ export class CityScene {
       'Jalan Raya Kembangan Selatan'
     ];
     roads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [1, -1].forEach((side) => {
-        samplePolyline(road.points, 95, (road.width * 0.5 + 1.4) * side).forEach((p) => {
+        samplePolyline(road.points, 95, (rw * 0.5 + 1.4) * side).forEach((p) => {
           addLampPost(p.x, p.z, p.angle, side);
         });
       });
@@ -5455,8 +5415,9 @@ export class CityScene {
       treePositions.push({ x, z, scale });
     };
     roads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [1, -1].forEach((side) => {
-        samplePolyline(road.points, 72, (road.width * 0.5 + 6) * side).forEach((p, i) => {
+        samplePolyline(road.points, 72, (rw * 0.5 + 6) * side).forEach((p, i) => {
           addTree(p.x, p.z, 0.85 + (i % 4) * 0.06);
         });
       });
@@ -6085,6 +6046,153 @@ export class CityScene {
   }
 
   /**
+   * Skala lebar jalan OSM terstandar lintas seluruh Void & Core agar jalan
+   * kampung tidak memblokir blok permukiman dan sambungan antar-void mulus.
+   */
+  scaleOsmRoadWidth(roadOrWidth, fallbackType = null) {
+    const rawWidth = typeof roadOrWidth === 'number' ? roadOrWidth : (roadOrWidth?.width || 8);
+    const type = (typeof roadOrWidth === 'object' && roadOrWidth !== null) ? roadOrWidth.type : fallbackType;
+    if (type === 'motorway' || type === 'motorway_link') return 16.0;
+    if (type === 'trunk' || type === 'primary') return Math.min(18.0, Math.max(15.0, rawWidth));
+    if (type === 'secondary') return 13.0;
+    if (type === 'tertiary') return 7.5;
+    if (type === 'residential' || type === 'living_street' || type === 'unclassified' || type === 'service') {
+      return 5.5;
+    }
+    if (rawWidth >= 14) return Math.min(18.0, Math.max(15.0, rawWidth));
+    if (rawWidth >= 10) return 13.0;
+    if (rawWidth >= 7.5) return 7.5;
+    return 5.5;
+  }
+
+  /**
+   * Deduplikasi jalur kembar (barcode/jalur lambat/busway), buang fragmen mikro
+   * (< 4 unit), dan pertahankan koridor bernama terpanjang terlebih dahulu.
+   */
+  prepareCleanOsmRoads(roads, options = {}) {
+    const {
+      excludeToll = false,
+      excludeBusway = true,
+      minLength = 4.0,
+      dedupeDist = 14
+    } = options;
+    const isTollRoad = (r) =>
+      r.type === 'motorway' ||
+      r.type === 'motorway_link' ||
+      (r.name && r.name.toLowerCase().includes('tol'));
+    const normRoadName = (name) => {
+      if (!name) return '';
+      return name
+        .toLowerCase()
+        .replace(/\b(jenderal|letnan|letjen|mayor|mayjen|kolonel|k\.?\s*haji|kh|profesor|prof|doktor|dr|sh|ir)\b/g, '')
+        .replace(/[^a-z0-9]/g, '');
+    };
+    const polyLen = (points) => {
+      let total = 0;
+      for (let i = 0; i < points.length - 1; i++) {
+        total += Math.hypot(points[i + 1][0] - points[i][0], points[i + 1][1] - points[i][1]);
+      }
+      return total;
+    };
+    const distSqToSeg = (px, pz, x1, z1, x2, z2) => {
+      const dx = x2 - x1;
+      const dz = z2 - z1;
+      const l2 = dx * dx + dz * dz;
+      if (l2 === 0) return (px - x1) * (px - x1) + (pz - z1) * (pz - z1);
+      const t = Math.max(0, Math.min(1, ((px - x1) * dx + (pz - z1) * dz) / l2));
+      const projX = x1 + t * dx;
+      const projZ = z1 + t * dz;
+      return (px - projX) * (px - projX) + (pz - projZ) * (pz - projZ);
+    };
+    const distToPoly = (px, pz, points) => {
+      let minDistSq = Infinity;
+      for (let i = 0; i < points.length - 1; i++) {
+        const dSq = distSqToSeg(px, pz, points[i][0], points[i][1], points[i + 1][0], points[i + 1][1]);
+        if (dSq < minDistSq) minDistSq = dSq;
+      }
+      return Math.sqrt(minDistSq);
+    };
+
+    const candidates = roads
+      .filter((road) => {
+        if (!road.points || road.points.length < 2) return false;
+        if (excludeBusway && road.type === 'busway') return false;
+        if (excludeToll && isTollRoad(road)) return false;
+        return polyLen(road.points) >= minLength;
+      })
+      .sort((a, b) => polyLen(b.points) - polyLen(a.points));
+
+    const rendered = [];
+    for (const road of candidates) {
+      const kName = normRoadName(road.name);
+      if (kName) {
+        const midX = road.points.reduce((s, p) => s + p[0], 0) / road.points.length;
+        const midZ = road.points.reduce((s, p) => s + p[1], 0) / road.points.length;
+        const isDupe = rendered.some((other) => {
+          if (normRoadName(other.name) !== kName) return false;
+          return distToPoly(midX, midZ, other.points) < dedupeDist;
+        });
+        if (isDupe) continue;
+      }
+      rendered.push(road);
+    }
+    return rendered;
+  }
+
+  /**
+   * Segmen jalan standar tanpa speedbump: puncak aspal 0.26 di atas trotoar
+   * flush 0.22 sehingga persimpangan bersih tanpa garis putih memotong badan jalan.
+   */
+  appendCleanRoadSegment(roadGeos, sidewalkGeos, x1, z1, x2, z2, width, hasSidewalk = true, skipCheck = null) {
+    const dx = x2 - x1;
+    const dz = z2 - z1;
+    const len = Math.hypot(dx, dz);
+    if (len < 0.5) return false;
+    const mx = (x1 + x2) * 0.5;
+    const mz = (z1 + z2) * 0.5;
+    if (skipCheck && skipCheck(mx, mz)) return false;
+    const angle = Math.atan2(dx, dz);
+
+    const makeBox = (w, h, d, x, y, z) => {
+      const g = new THREE.BoxGeometry(w, h, d);
+      if (angle !== 0) g.rotateY(angle);
+      g.translate(x, y, z);
+      return g;
+    };
+
+    roadGeos.push(makeBox(width, 0.26, len + 0.15, mx, 0.13, mz));
+    if (hasSidewalk && sidewalkGeos) {
+      const sw = width >= 14 ? 2.6 : 2.0;
+      [-1, 1].forEach((dir) => {
+        const px = Math.cos(angle) * (width * 0.5 + sw * 0.5) * dir;
+        const pz = -Math.sin(angle) * (width * 0.5 + sw * 0.5) * dir;
+        sidewalkGeos.push(makeBox(sw, 0.22, len, mx + px, 0.11, mz + pz));
+      });
+    }
+    return true;
+  }
+
+  appendCleanRoadPolyline(roadGeos, sidewalkGeos, points, width, hasSidewalk = true, skipCheck = null) {
+    for (let i = 0; i < points.length - 1; i++) {
+      const [x1, z1] = points[i];
+      const [x2, z2] = points[i + 1];
+      this.appendCleanRoadSegment(roadGeos, sidewalkGeos, x1, z1, x2, z2, width, hasSidewalk, skipCheck);
+    }
+  }
+
+  renderCleanSeamConnectors(connectors, roadGeos, sidewalkGeos, skipCheck = null) {
+    const placed = [];
+    for (const connector of connectors) {
+      const mx = (connector.from[0] + connector.to[0]) * 0.5;
+      const mz = (connector.from[1] + connector.to[1]) * 0.5;
+      if (placed.some((p) => Math.hypot(p.x - mx, p.z - mz) < 10)) continue;
+      placed.push({ x: mx, z: mz });
+      const sw = this.scaleOsmRoadWidth(connector.width);
+      this.appendCleanRoadPolyline(roadGeos, sidewalkGeos, [connector.from, connector.to], sw, sw >= 12.0, skipCheck);
+    }
+  }
+
+  /**
    * Dek jembatan bersama: slab sempit, pita aspal, fascia girder, curb, dan
    * railing. Geometri hanya masuk ke array gabungan pemanggil supaya jumlah
    * draw call tetap. Dipakai 12 builder jalan OSM Void B-M.
@@ -6427,25 +6535,7 @@ export class CityScene {
     );
 
     const addRoadPolyline = (points, width, hasSidewalk = true) => {
-      for (let i = 0; i < points.length - 1; i++) {
-        const [x1, z1] = points[i];
-        const [x2, z2] = points[i + 1];
-        const len = Math.hypot(x2 - x1, z2 - z1);
-        if (len < 0.5) continue;
-        const angle = Math.atan2(x2 - x1, z2 - z1);
-        const mx = (x1 + x2) * 0.5;
-        const mz = (z1 + z2) * 0.5;
-
-        roadGeos.push(makeBox(width, 0.25, len + 0.8, mx, 0.125, mz, angle));
-        if (hasSidewalk) {
-          const sw = width >= 14 ? 2.8 : 2.2;
-          [-1, 1].forEach((dir) => {
-            const px = Math.cos(angle) * (width * 0.5 + sw * 0.5) * dir;
-            const pz = -Math.sin(angle) * (width * 0.5 + sw * 0.5) * dir;
-            sidewalkGeos.push(makeBox(sw, 0.4, len + 0.8, mx + px, 0.2, mz + pz, angle));
-          });
-        }
-      }
+      this.appendCleanRoadPolyline(roadGeos, sidewalkGeos, points, width, hasSidewalk);
     };
 
     const samplePolyline = (points, step, offset = 0) => {
@@ -6503,8 +6593,11 @@ export class CityScene {
       return [a[0] + t * rx, a[1] + t * rz];
     };
 
-    VOID_D_OSM.roads.forEach((road) => {
-      addRoadPolyline(road.points, road.width, road.width >= 10);
+    const renderedRoads = this.prepareCleanOsmRoads(VOID_D_OSM.roads, { excludeBusway: true, minLength: 4.0 });
+    renderedRoads.forEach((road) => {
+      const renderWidth = this.scaleOsmRoadWidth(road);
+      const isToll = road.type === 'motorway' || road.type === 'motorway_link';
+      addRoadPolyline(road.points, renderWidth, renderWidth >= 12.0 && !isToll);
     });
 
     VOID_D_OSM.waterways.forEach((waterway) => {
@@ -6535,7 +6628,8 @@ export class CityScene {
     });
 
     const crossings = [];
-    VOID_D_OSM.roads.forEach((road) => {
+    renderedRoads.forEach((road) => {
+      const bridgeWidth = this.scaleOsmRoadWidth(road);
       for (let i = 0; i < road.points.length - 1; i++) {
         for (const waterway of VOID_D_OSM.waterways) {
           for (let j = 0; j < waterway.points.length - 1; j++) {
@@ -6553,7 +6647,7 @@ export class CityScene {
                 road.points[i + 1][0] - road.points[i][0],
                 road.points[i + 1][1] - road.points[i][1]
               ),
-              width: road.width
+              width: bridgeWidth
             });
           }
         }
@@ -6583,9 +6677,10 @@ export class CityScene {
       'Jalan Marina Indah'
     ];
     let lampCount = 0;
-    VOID_D_OSM.roads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+    renderedRoads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [1, -1].forEach((side) => {
-        samplePolyline(road.points, 95, (road.width * 0.5 + 1.4) * side).forEach((p) => {
+        samplePolyline(road.points, 95, (rw * 0.5 + 1.4) * side).forEach((p) => {
           if (insideAnchorSite(p.x, p.z)) return;
           addLampPost(p.x, p.z, p.angle, side);
           lampCount++;
@@ -6599,9 +6694,10 @@ export class CityScene {
       if (treePositions.some((t) => Math.hypot(t.x - x, t.z - z) < 7)) return;
       treePositions.push({ x, z, scale });
     };
-    VOID_D_OSM.roads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+    renderedRoads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [1, -1].forEach((side) => {
-        samplePolyline(road.points, 72, (road.width * 0.5 + 6) * side).forEach((p, i) => {
+        samplePolyline(road.points, 72, (rw * 0.5 + 6) * side).forEach((p, i) => {
           addTree(p.x, p.z, 0.85 + (i % 4) * 0.06);
         });
       });
@@ -6785,25 +6881,7 @@ export class CityScene {
     );
 
     const addRoadPolyline = (points, width, hasSidewalk = true) => {
-      for (let i = 0; i < points.length - 1; i++) {
-        const [x1, z1] = points[i];
-        const [x2, z2] = points[i + 1];
-        const len = Math.hypot(x2 - x1, z2 - z1);
-        if (len < 0.5) continue;
-        const angle = Math.atan2(x2 - x1, z2 - z1);
-        const mx = (x1 + x2) * 0.5;
-        const mz = (z1 + z2) * 0.5;
-
-        roadGeos.push(makeBox(width, 0.25, len + 0.8, mx, 0.125, mz, angle));
-        if (hasSidewalk) {
-          const sw = width >= 14 ? 2.8 : 2.2;
-          [-1, 1].forEach((dir) => {
-            const px = Math.cos(angle) * (width * 0.5 + sw * 0.5) * dir;
-            const pz = -Math.sin(angle) * (width * 0.5 + sw * 0.5) * dir;
-            sidewalkGeos.push(makeBox(sw, 0.4, len + 0.8, mx + px, 0.2, mz + pz, angle));
-          });
-        }
-      }
+      this.appendCleanRoadPolyline(roadGeos, sidewalkGeos, points, width, hasSidewalk);
     };
 
     const samplePolyline = (points, step, offset = 0) => {
@@ -6861,14 +6939,17 @@ export class CityScene {
       return [a[0] + t * rx, a[1] + t * rz];
     };
 
-    VOID_E_OSM.roads.forEach((road) => {
-      addRoadPolyline(road.points, road.width, road.width >= 10);
+    const renderedRoads = this.prepareCleanOsmRoads(VOID_E_OSM.roads, { excludeBusway: true, minLength: 4.0 });
+    renderedRoads.forEach((road) => {
+      const renderWidth = this.scaleOsmRoadWidth(road);
+      const isToll = road.type === 'motorway' || road.type === 'motorway_link';
+      addRoadPolyline(road.points, renderWidth, renderWidth >= 12.0 && !isToll);
     });
 
     // Akses Rusunawa Nagrak ke Jalan Komplek Militer: tapak berada 79,8 unit
     // dari jalan OSM terdekat, jadi konektor ini memotong jarak ke ~58 unit.
     const nagrakAccess = [[1813, -1028], [1827.7, -1044.4]];
-    addRoadPolyline(nagrakAccess, 7, true);
+    addRoadPolyline(nagrakAccess, 7.5, false);
 
     VOID_E_OSM.waterways.forEach((waterway) => {
       const points = waterway.points;
@@ -6885,7 +6966,8 @@ export class CityScene {
     });
 
     const crossings = [];
-    VOID_E_OSM.roads.forEach((road) => {
+    renderedRoads.forEach((road) => {
+      const bridgeWidth = this.scaleOsmRoadWidth(road);
       for (let i = 0; i < road.points.length - 1; i++) {
         for (const waterway of VOID_E_OSM.waterways) {
           for (let j = 0; j < waterway.points.length - 1; j++) {
@@ -6903,7 +6985,7 @@ export class CityScene {
                 road.points[i + 1][0] - road.points[i][0],
                 road.points[i + 1][1] - road.points[i][1]
               ),
-              width: road.width,
+              width: bridgeWidth,
               waterWidth: waterway.width
             });
           }
@@ -6936,9 +7018,10 @@ export class CityScene {
       'Jalan Komplek Militer'
     ];
     let lampCount = 0;
-    VOID_E_OSM.roads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+    renderedRoads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [1, -1].forEach((side) => {
-        samplePolyline(road.points, 95, (road.width * 0.5 + 1.4) * side).forEach((p) => {
+        samplePolyline(road.points, 95, (rw * 0.5 + 1.4) * side).forEach((p) => {
           if (insideAnchorSite(p.x, p.z)) return;
           addLampPost(p.x, p.z, p.angle, side);
           lampCount++;
@@ -6957,9 +7040,10 @@ export class CityScene {
       if (treePositions.some((t) => Math.hypot(t.x - x, t.z - z) < 7)) return;
       treePositions.push({ x, z, scale });
     };
-    VOID_E_OSM.roads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+    renderedRoads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [1, -1].forEach((side) => {
-        samplePolyline(road.points, 72, (road.width * 0.5 + 6) * side).forEach((p, i) => {
+        samplePolyline(road.points, 72, (rw * 0.5 + 6) * side).forEach((p, i) => {
           addTree(p.x, p.z, 0.85 + (i % 4) * 0.06);
         });
       });
@@ -7097,25 +7181,7 @@ export class CityScene {
     const insideAnchorSite = (x, z) => this.isInsideVoidFAnchorSite(x, z);
 
     const addRoadPolyline = (points, width, hasSidewalk = true) => {
-      for (let i = 0; i < points.length - 1; i++) {
-        const [x1, z1] = points[i];
-        const [x2, z2] = points[i + 1];
-        const len = Math.hypot(x2 - x1, z2 - z1);
-        if (len < 0.5) continue;
-        const angle = Math.atan2(x2 - x1, z2 - z1);
-        const mx = (x1 + x2) * 0.5;
-        const mz = (z1 + z2) * 0.5;
-
-        roadGeos.push(makeBox(width, 0.25, len + 0.8, mx, 0.125, mz, angle));
-        if (hasSidewalk) {
-          const sw = width >= 14 ? 2.8 : 2.2;
-          [-1, 1].forEach((dir) => {
-            const px = Math.cos(angle) * (width * 0.5 + sw * 0.5) * dir;
-            const pz = -Math.sin(angle) * (width * 0.5 + sw * 0.5) * dir;
-            sidewalkGeos.push(makeBox(sw, 0.4, len + 0.8, mx + px, 0.2, mz + pz, angle));
-          });
-        }
-      }
+      this.appendCleanRoadPolyline(roadGeos, sidewalkGeos, points, width, hasSidewalk);
     };
 
     const samplePolyline = (points, step, offset = 0) => {
@@ -7173,8 +7239,11 @@ export class CityScene {
       return [a[0] + t * rx, a[1] + t * rz];
     };
 
-    VOID_F_OSM.roads.forEach((road) => {
-      addRoadPolyline(road.points, road.width, road.width >= 10);
+    const renderedRoads = this.prepareCleanOsmRoads(VOID_F_OSM.roads, { excludeBusway: true, minLength: 4.0 });
+    renderedRoads.forEach((road) => {
+      const renderWidth = this.scaleOsmRoadWidth(road);
+      const isToll = road.type === 'motorway' || road.type === 'motorway_link';
+      addRoadPolyline(road.points, renderWidth, renderWidth >= 12.0 && !isToll);
     });
 
     VOID_F_OSM.waterways.forEach((waterway) => {
@@ -7204,12 +7273,12 @@ export class CityScene {
           road.points[segmentIndex + 1][0] - road.points[segmentIndex][0],
           road.points[segmentIndex + 1][1] - road.points[segmentIndex][1]
         ),
-        width: road.width,
+        width: this.scaleOsmRoadWidth(road),
         waterWidth
       });
     };
 
-    VOID_F_OSM.roads.forEach((road) => {
+    renderedRoads.forEach((road) => {
       for (let i = 0; i < road.points.length - 1; i++) {
         for (const waterway of VOID_F_OSM.waterways) {
           for (let j = 0; j < waterway.points.length - 1; j++) {
@@ -7254,9 +7323,10 @@ export class CityScene {
       'Jalan Jenderal Polisi RS. Soekanto'
     ];
     let lampCount = 0;
-    VOID_F_OSM.roads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+    renderedRoads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [1, -1].forEach((side) => {
-        samplePolyline(road.points, 120, (road.width * 0.5 + 1.4) * side).forEach((p) => {
+        samplePolyline(road.points, 120, (rw * 0.5 + 1.4) * side).forEach((p) => {
           if (insideAnchorSite(p.x, p.z)) return;
           if (distanceToCikarangRail(p.x, p.z) < 12) return;
           addLampPost(p.x, p.z, p.angle, side);
@@ -7273,9 +7343,10 @@ export class CityScene {
       treePositions.push({ x, z, scale });
     };
     ['Jalan Dokter KRT Radjiman Widyodiningrat', 'Jalan Pangeran Komarudin'].forEach((name) => {
-      VOID_F_OSM.roads.filter((road) => road.name === name).forEach((road) => {
+      renderedRoads.filter((road) => road.name === name).forEach((road) => {
+        const rw = this.scaleOsmRoadWidth(road);
         [1, -1].forEach((side) => {
-          samplePolyline(road.points, 76, (road.width * 0.5 + 6) * side).forEach((p, i) => {
+          samplePolyline(road.points, 76, (rw * 0.5 + 6) * side).forEach((p, i) => {
             addTree(p.x, p.z, 0.85 + (i % 4) * 0.06);
           });
         });
@@ -7414,25 +7485,7 @@ export class CityScene {
     const insideAnchorSite = (x, z) => this.isInsideVoidKAnchorSite(x, z);
 
     const addRoadPolyline = (points, width, hasSidewalk = true) => {
-      for (let i = 0; i < points.length - 1; i++) {
-        const [x1, z1] = points[i];
-        const [x2, z2] = points[i + 1];
-        const len = Math.hypot(x2 - x1, z2 - z1);
-        if (len < 0.5) continue;
-        const angle = Math.atan2(x2 - x1, z2 - z1);
-        const mx = (x1 + x2) * 0.5;
-        const mz = (z1 + z2) * 0.5;
-
-        roadGeos.push(makeBox(width, 0.25, len + 0.8, mx, 0.125, mz, angle));
-        if (hasSidewalk) {
-          const sw = width >= 14 ? 2.8 : 2.2;
-          [-1, 1].forEach((dir) => {
-            const px = Math.cos(angle) * (width * 0.5 + sw * 0.5) * dir;
-            const pz = -Math.sin(angle) * (width * 0.5 + sw * 0.5) * dir;
-            sidewalkGeos.push(makeBox(sw, 0.4, len + 0.8, mx + px, 0.2, mz + pz, angle));
-          });
-        }
-      }
+      this.appendCleanRoadPolyline(roadGeos, sidewalkGeos, points, width, hasSidewalk);
     };
 
     const samplePolyline = (points, step, offset = 0) => {
@@ -7490,8 +7543,11 @@ export class CityScene {
       return [a[0] + t * rx, a[1] + t * rz];
     };
 
-    VOID_K_OSM.roads.forEach((road) => {
-      addRoadPolyline(road.points, road.width, road.width >= 10);
+    const renderedRoads = this.prepareCleanOsmRoads(VOID_K_OSM.roads, { excludeBusway: true, minLength: 4.0 });
+    renderedRoads.forEach((road) => {
+      const renderWidth = this.scaleOsmRoadWidth(road);
+      const isToll = road.type === 'motorway' || road.type === 'motorway_link';
+      addRoadPolyline(road.points, renderWidth, renderWidth >= 12.0 && !isToll);
     });
 
     const seamRoadConnectors = [
@@ -7499,9 +7555,7 @@ export class CityScene {
       ...collectRoadSeamConnectors(VOID_K_OSM.roads, VOID_F_OSM.roads, SEAM_KF_HORIZONTAL, SEAM_ROAD_STITCH_MAX),
       ...collectRoadSeamConnectors(VOID_F_OSM.roads, VOID_K_OSM.roads, SEAM_KF_VERTICAL, SEAM_ROAD_STITCH_MAX)
     ].filter((connector) => !insideAnchorSite(connector.from[0], connector.from[1]));
-    seamRoadConnectors.forEach((connector) => {
-      addRoadPolyline([connector.from, connector.to], connector.width, connector.width >= 10);
-    });
+    this.renderCleanSeamConnectors(seamRoadConnectors, roadGeos, sidewalkGeos);
 
     VOID_K_OSM.waterways.forEach((waterway) => {
       const points = waterway.points;
@@ -7555,12 +7609,12 @@ export class CityScene {
           road.points[segmentIndex + 1][0] - road.points[segmentIndex][0],
           road.points[segmentIndex + 1][1] - road.points[segmentIndex][1]
         ),
-        width: road.width,
+        width: this.scaleOsmRoadWidth(road),
         waterWidth
       });
     };
 
-    VOID_K_OSM.roads.forEach((road) => {
+    renderedRoads.forEach((road) => {
       for (let i = 0; i < road.points.length - 1; i++) {
         for (const waterway of VOID_K_OSM.waterways) {
           for (let j = 0; j < waterway.points.length - 1; j++) {
@@ -7597,9 +7651,10 @@ export class CityScene {
       'Jalan Tipar Cakung'
     ];
     let lampCount = 0;
-    VOID_K_OSM.roads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+    renderedRoads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [1, -1].forEach((side) => {
-        samplePolyline(road.points, 120, (road.width * 0.5 + 1.4) * side).forEach((p) => {
+        samplePolyline(road.points, 120, (rw * 0.5 + 1.4) * side).forEach((p) => {
           if (insideAnchorSite(p.x, p.z)) return;
           if (distanceToCikarangRail(p.x, p.z) < 12) return;
           addLampPost(p.x, p.z, p.angle, side);
@@ -7616,9 +7671,10 @@ export class CityScene {
       treePositions.push({ x, z, scale });
     };
     ['Jalan Bekasi Raya', 'Jalan Sultan Agung', 'Jalan I Gusti Ngurah Rai'].forEach((name) => {
-      VOID_K_OSM.roads.filter((road) => road.name === name).forEach((road) => {
+      renderedRoads.filter((road) => road.name === name).forEach((road) => {
+        const rw = this.scaleOsmRoadWidth(road);
         [1, -1].forEach((side) => {
-          samplePolyline(road.points, 76, (road.width * 0.5 + 6) * side).forEach((p, i) => {
+          samplePolyline(road.points, 76, (rw * 0.5 + 6) * side).forEach((p, i) => {
             addTree(p.x, p.z, 0.85 + (i % 4) * 0.06);
           });
         });
@@ -7760,25 +7816,7 @@ export class CityScene {
     const insideAnchorSite = (x, z) => this.isInsideVoidLAnchorSite(x, z);
 
     const addRoadPolyline = (points, width, hasSidewalk = true) => {
-      for (let i = 0; i < points.length - 1; i++) {
-        const [x1, z1] = points[i];
-        const [x2, z2] = points[i + 1];
-        const len = Math.hypot(x2 - x1, z2 - z1);
-        if (len < 0.5) continue;
-        const angle = Math.atan2(x2 - x1, z2 - z1);
-        const mx = (x1 + x2) * 0.5;
-        const mz = (z1 + z2) * 0.5;
-
-        roadGeos.push(makeBox(width, 0.25, len + 0.8, mx, 0.125, mz, angle));
-        if (hasSidewalk) {
-          const sw = width >= 14 ? 2.8 : 2.2;
-          [-1, 1].forEach((dir) => {
-            const px = Math.cos(angle) * (width * 0.5 + sw * 0.5) * dir;
-            const pz = -Math.sin(angle) * (width * 0.5 + sw * 0.5) * dir;
-            sidewalkGeos.push(makeBox(sw, 0.4, len + 0.8, mx + px, 0.2, mz + pz, angle));
-          });
-        }
-      }
+      this.appendCleanRoadPolyline(roadGeos, sidewalkGeos, points, width, hasSidewalk);
     };
 
     const samplePolyline = (points, step, offset = 0) => {
@@ -7836,15 +7874,16 @@ export class CityScene {
       return [a[0] + t * rx, a[1] + t * rz];
     };
 
-    VOID_L_OSM.roads.forEach((road) => {
-      addRoadPolyline(road.points, road.width, road.width >= 10);
+    const renderedRoads = this.prepareCleanOsmRoads(VOID_L_OSM.roads, { excludeBusway: true, minLength: 4.0 });
+    renderedRoads.forEach((road) => {
+      const renderWidth = this.scaleOsmRoadWidth(road);
+      const isToll = road.type === 'motorway' || road.type === 'motorway_link';
+      addRoadPolyline(road.points, renderWidth, renderWidth >= 12.0 && !isToll);
     });
 
     const seamRoadConnectors = collectRoadSeamConnectors(VOID_F_OSM.roads, VOID_L_OSM.roads, SEAM_FL, SEAM_ROAD_STITCH_MAX)
       .filter((connector) => !insideAnchorSite(connector.from[0], connector.from[1]));
-    seamRoadConnectors.forEach((connector) => {
-      addRoadPolyline([connector.from, connector.to], connector.width, connector.width >= 10);
-    });
+    this.renderCleanSeamConnectors(seamRoadConnectors, roadGeos, sidewalkGeos);
 
     VOID_L_OSM.waterways.forEach((waterway) => {
       const points = waterway.points;
@@ -7894,12 +7933,12 @@ export class CityScene {
           road.points[segmentIndex + 1][0] - road.points[segmentIndex][0],
           road.points[segmentIndex + 1][1] - road.points[segmentIndex][1]
         ),
-        width: road.width,
+        width: this.scaleOsmRoadWidth(road),
         waterWidth
       });
     };
 
-    VOID_L_OSM.roads.forEach((road) => {
+    renderedRoads.forEach((road) => {
       for (let i = 0; i < road.points.length - 1; i++) {
         for (const waterway of VOID_L_OSM.waterways) {
           for (let j = 0; j < waterway.points.length - 1; j++) {
@@ -7950,11 +7989,12 @@ export class CityScene {
     };
 
     const bankEndpoints = [];
-    VOID_L_OSM.roads.forEach((road) => {
+    renderedRoads.forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [road.points[0], road.points[road.points.length - 1]].forEach((point) => {
         const near = nearestWater(point[0], point[1]);
         if (!near.hit || near.best > near.hit.width * 0.5 + 3) return;
-        bankEndpoints.push({ x: point[0], z: point[1], width: road.width, waterIdx: near.hit.idx });
+        bankEndpoints.push({ x: point[0], z: point[1], width: rw, waterIdx: near.hit.idx });
       });
     });
 
@@ -7996,8 +8036,8 @@ export class CityScene {
       if (usedBank.has(keyA) || usedBank.has(keyB)) continue;
       usedBank.add(keyA);
       usedBank.add(keyB);
-      const width = Math.max(6, Math.min(a.width, b.width));
-      addRoadPolyline([[a.x, a.z], [b.x, b.z]], width, width >= 10);
+      const width = this.scaleOsmRoadWidth(Math.max(6, Math.min(a.width, b.width)));
+      addRoadPolyline([[a.x, a.z], [b.x, b.z]], width, width >= 12.0);
       if (!crossings.some((c) => Math.hypot(c.x - crossing.x, c.z - crossing.z) < 12)) {
         crossings.push({
           x: crossing.x,
@@ -8013,7 +8053,7 @@ export class CityScene {
     const snapBridgeEndpoint = (point) => {
       let snapped = point;
       let bestDistance = 6;
-      VOID_L_OSM.roads.forEach((road) => {
+      renderedRoads.forEach((road) => {
         [road.points[0], road.points[road.points.length - 1]].forEach((endpoint) => {
           const distance = Math.hypot(endpoint[0] - point[0], endpoint[1] - point[1]);
           if (distance < bestDistance) {
@@ -8031,7 +8071,8 @@ export class CityScene {
       const path = [start, ...bridge.points.slice(1, -1), end].filter((point, index, all) => (
         index === 0 || point[0] !== all[index - 1][0] || point[1] !== all[index - 1][1]
       ));
-      addRoadPolyline(path, bridge.width, bridge.width >= 10);
+      const bw = this.scaleOsmRoadWidth(bridge);
+      addRoadPolyline(path, bw, bw >= 12.0);
       const midX = (start[0] + end[0]) * 0.5;
       const midZ = (start[1] + end[1]) * 0.5;
       if (crossings.some((c) => Math.hypot(c.x - midX, c.z - midZ) < 12)) return;
@@ -8039,7 +8080,7 @@ export class CityScene {
         x: midX,
         z: midZ,
         angle: Math.atan2(end[0] - start[0], end[1] - start[1]),
-        width: bridge.width,
+        width: bw,
         waterWidth: bridge.waterWidth
       });
     });
@@ -8067,9 +8108,10 @@ export class CityScene {
       'Jalan Inspeksi Tarum Barat'
     ];
     let lampCount = 0;
-    VOID_L_OSM.roads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+    renderedRoads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [1, -1].forEach((side) => {
-        samplePolyline(road.points, 120, (road.width * 0.5 + 1.4) * side).forEach((p) => {
+        samplePolyline(road.points, 120, (rw * 0.5 + 1.4) * side).forEach((p) => {
           if (insideAnchorSite(p.x, p.z)) return;
           addLampPost(p.x, p.z, p.angle, side);
           lampCount++;
@@ -8085,9 +8127,10 @@ export class CityScene {
     };
 
     ['Jalan Laksamana Malahayati', 'Jalan Raya Kalimalang', 'Jalan Jati Utama Raya'].forEach((name) => {
-      VOID_L_OSM.roads.filter((road) => road.name === name).forEach((road) => {
+      renderedRoads.filter((road) => road.name === name).forEach((road) => {
+        const rw = this.scaleOsmRoadWidth(road);
         [1, -1].forEach((side) => {
-          samplePolyline(road.points, 76, (road.width * 0.5 + 6) * side).forEach((p, i) => {
+          samplePolyline(road.points, 76, (rw * 0.5 + 6) * side).forEach((p, i) => {
             addTree(p.x, p.z, 0.85 + (i % 4) * 0.06);
           });
         });
@@ -8231,25 +8274,7 @@ export class CityScene {
     const insideAnchorSite = (x, z) => this.isInsideVoidMAnchorSite(x, z);
 
     const addRoadPolyline = (points, width, hasSidewalk = true) => {
-      for (let i = 0; i < points.length - 1; i++) {
-        const [x1, z1] = points[i];
-        const [x2, z2] = points[i + 1];
-        const len = Math.hypot(x2 - x1, z2 - z1);
-        if (len < 0.5) continue;
-        const angle = Math.atan2(x2 - x1, z2 - z1);
-        const mx = (x1 + x2) * 0.5;
-        const mz = (z1 + z2) * 0.5;
-
-        roadGeos.push(makeBox(width, 0.25, len + 0.8, mx, 0.125, mz, angle));
-        if (hasSidewalk) {
-          const sw = width >= 14 ? 2.8 : 2.2;
-          [-1, 1].forEach((dir) => {
-            const px = Math.cos(angle) * (width * 0.5 + sw * 0.5) * dir;
-            const pz = -Math.sin(angle) * (width * 0.5 + sw * 0.5) * dir;
-            sidewalkGeos.push(makeBox(sw, 0.4, len + 0.8, mx + px, 0.2, mz + pz, angle));
-          });
-        }
-      }
+      this.appendCleanRoadPolyline(roadGeos, sidewalkGeos, points, width, hasSidewalk);
     };
 
     const samplePolyline = (points, step, offset = 0) => {
@@ -8307,23 +8332,22 @@ export class CityScene {
       return [a[0] + t * rx, a[1] + t * rz];
     };
 
-    VOID_M_OSM.roads.forEach((road) => {
-      addRoadPolyline(road.points, road.width, road.width >= 10);
+    const renderedRoads = this.prepareCleanOsmRoads(VOID_M_OSM.roads, { excludeBusway: true, minLength: 4.0 });
+    renderedRoads.forEach((road) => {
+      const renderWidth = this.scaleOsmRoadWidth(road);
+      const isToll = road.type === 'motorway' || road.type === 'motorway_link';
+      addRoadPolyline(road.points, renderWidth, renderWidth >= 12.0 && !isToll);
     });
 
-    addRoadPolyline(VOID_M_TERMINAL_LINK, 12, true);
+    addRoadPolyline(VOID_M_TERMINAL_LINK, 13.0, true);
 
     const seamRoadConnectors = collectRoadSeamConnectors(VOID_L_OSM.roads, VOID_M_OSM.roads, SEAM_LM, SEAM_ROAD_STITCH_MAX)
       .filter((connector) => !insideAnchorSite(connector.from[0], connector.from[1]));
-    seamRoadConnectors.forEach((connector) => {
-      addRoadPolyline([connector.from, connector.to], connector.width, connector.width >= 10);
-    });
+    this.renderCleanSeamConnectors(seamRoadConnectors, roadGeos, sidewalkGeos);
 
     const seamMgRoadConnectors = collectRoadSeamConnectors(VOID_M_OSM.roads, VOID_G_OSM.roads, SEAM_MG, SEAM_ROAD_STITCH_MAX)
       .filter((connector) => !insideAnchorSite(connector.from[0], connector.from[1]));
-    seamMgRoadConnectors.forEach((connector) => {
-      addRoadPolyline([connector.from, connector.to], connector.width, connector.width >= 10);
-    });
+    this.renderCleanSeamConnectors(seamMgRoadConnectors, roadGeos, sidewalkGeos);
 
     VOID_M_OSM.waterways.forEach((waterway) => {
       const points = waterway.points;
@@ -8383,12 +8407,12 @@ export class CityScene {
           road.points[segmentIndex + 1][0] - road.points[segmentIndex][0],
           road.points[segmentIndex + 1][1] - road.points[segmentIndex][1]
         ),
-        width: road.width,
+        width: this.scaleOsmRoadWidth(road),
         waterWidth
       });
     };
 
-    VOID_M_OSM.roads.forEach((road) => {
+    renderedRoads.forEach((road) => {
       for (let i = 0; i < road.points.length - 1; i++) {
         for (const waterway of VOID_M_OSM.waterways) {
           for (let j = 0; j < waterway.points.length - 1; j++) {
@@ -8437,11 +8461,12 @@ export class CityScene {
     };
 
     const bankEndpoints = [];
-    VOID_M_OSM.roads.forEach((road) => {
+    renderedRoads.forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [road.points[0], road.points[road.points.length - 1]].forEach((point) => {
         const near = nearestWater(point[0], point[1]);
         if (!near.hit || near.best > near.hit.width * 0.5 + 3) return;
-        bankEndpoints.push({ x: point[0], z: point[1], width: road.width, waterIdx: near.hit.idx });
+        bankEndpoints.push({ x: point[0], z: point[1], width: rw, waterIdx: near.hit.idx });
       });
     });
 
@@ -8483,8 +8508,8 @@ export class CityScene {
       if (usedBank.has(keyA) || usedBank.has(keyB)) continue;
       usedBank.add(keyA);
       usedBank.add(keyB);
-      const width = Math.max(6, Math.min(a.width, b.width));
-      addRoadPolyline([[a.x, a.z], [b.x, b.z]], width, width >= 10);
+      const width = this.scaleOsmRoadWidth(Math.max(6, Math.min(a.width, b.width)));
+      addRoadPolyline([[a.x, a.z], [b.x, b.z]], width, width >= 12.0);
       if (!crossings.some((c) => Math.hypot(c.x - crossing.x, c.z - crossing.z) < 12)) {
         crossings.push({
           x: crossing.x,
@@ -8500,7 +8525,7 @@ export class CityScene {
     const snapBridgeEndpoint = (point) => {
       let snapped = point;
       let bestDistance = 6;
-      VOID_M_OSM.roads.forEach((road) => {
+      renderedRoads.forEach((road) => {
         [road.points[0], road.points[road.points.length - 1]].forEach((endpoint) => {
           const distance = Math.hypot(endpoint[0] - point[0], endpoint[1] - point[1]);
           if (distance < bestDistance) {
@@ -8518,7 +8543,8 @@ export class CityScene {
       const path = [start, ...bridge.points.slice(1, -1), end].filter((point, index, all) => (
         index === 0 || point[0] !== all[index - 1][0] || point[1] !== all[index - 1][1]
       ));
-      addRoadPolyline(path, bridge.width, bridge.width >= 10);
+      const bw = this.scaleOsmRoadWidth(bridge);
+      addRoadPolyline(path, bw, bw >= 12.0);
       const midX = (start[0] + end[0]) * 0.5;
       const midZ = (start[1] + end[1]) * 0.5;
       if (crossings.some((c) => Math.hypot(c.x - midX, c.z - midZ) < 12)) return;
@@ -8526,7 +8552,7 @@ export class CityScene {
         x: midX,
         z: midZ,
         angle: Math.atan2(end[0] - start[0], end[1] - start[1]),
-        width: bridge.width,
+        width: bw,
         waterWidth: bridge.waterWidth
       });
     });
@@ -8548,14 +8574,15 @@ export class CityScene {
 
     const lampKeywords = ['Jati Waringin', 'Jatiwaringin', 'Pondok Gede', 'Hankam', 'Jati Makmur', 'Lubang Buaya', 'Raya Bogor'];
     const lampNames = new Set(
-      VOID_M_OSM.roads
+      renderedRoads
         .filter((road) => lampKeywords.some((keyword) => road.name.includes(keyword)))
         .map((road) => road.name)
     );
     let lampCount = 0;
-    VOID_M_OSM.roads.filter((road) => lampNames.has(road.name)).forEach((road) => {
+    renderedRoads.filter((road) => lampNames.has(road.name)).forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [1, -1].forEach((side) => {
-        samplePolyline(road.points, 120, (road.width * 0.5 + 1.4) * side).forEach((p) => {
+        samplePolyline(road.points, 120, (rw * 0.5 + 1.4) * side).forEach((p) => {
           if (insideAnchorSite(p.x, p.z)) return;
           addLampPost(p.x, p.z, p.angle, side);
           lampCount++;
@@ -8572,13 +8599,14 @@ export class CityScene {
 
     const treeRoadKeywords = ['Jati Waringin', 'Jatiwaringin', 'Hankam', 'Jati Makmur'];
     const treeRoadNames = new Set(
-      VOID_M_OSM.roads
+      renderedRoads
         .filter((road) => treeRoadKeywords.some((keyword) => road.name.includes(keyword)))
         .map((road) => road.name)
     );
-    VOID_M_OSM.roads.filter((road) => treeRoadNames.has(road.name)).forEach((road) => {
+    renderedRoads.filter((road) => treeRoadNames.has(road.name)).forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [1, -1].forEach((side) => {
-        samplePolyline(road.points, 76, (road.width * 0.5 + 6) * side).forEach((p, i) => {
+        samplePolyline(road.points, 76, (rw * 0.5 + 6) * side).forEach((p, i) => {
           addTree(p.x, p.z, 0.85 + (i % 4) * 0.06);
         });
       });
@@ -8719,29 +8747,7 @@ export class CityScene {
     const insideAnchorSite = (x, z) => this.isInsideVoidNAnchorSite(x, z);
 
     const addRoadPolyline = (points, width, hasSidewalk = true) => {
-      for (let i = 0; i < points.length - 1; i++) {
-        const [x1, z1] = points[i];
-        const [x2, z2] = points[i + 1];
-        const len = Math.hypot(x2 - x1, z2 - z1);
-        if (len < 0.8) continue;
-        const angle = Math.atan2(x2 - x1, z2 - z1);
-        const mx = (x1 + x2) * 0.5;
-        const mz = (z1 + z2) * 0.5;
-        if (insideAnchorSite(mx, mz)) continue;
-
-        // Permukaan aspal jalan dinaikkan sedikit (top=0.26, tebal 0.26) agar menutup trotoar persimpangan
-        roadGeos.push(makeBox(width, 0.26, len + 0.15, mx, 0.13, mz, angle));
-        if (hasSidewalk) {
-          const sw = width >= 14 ? 2.8 : 2.2;
-          [-1, 1].forEach((dir) => {
-            const px = Math.cos(angle) * (width * 0.5 + sw * 0.5) * dir;
-            const pz = -Math.sin(angle) * (width * 0.5 + sw * 0.5) * dir;
-            // Elevasi trotoar (top=0.22, tebal 0.22) dengan panjang pas (len), sehingga aspal persimpangan
-            // secara alami menutupi trotoar dan mencegah garis putih/undakan memotong badan jalan
-            sidewalkGeos.push(makeBox(sw, 0.22, len, mx + px, 0.11, mz + pz, angle));
-          });
-        }
-      }
+      this.appendCleanRoadPolyline(roadGeos, sidewalkGeos, points, width, hasSidewalk, insideAnchorSite);
     };
 
     const samplePolyline = (points, step, offset = 0) => {
@@ -8799,97 +8805,25 @@ export class CityScene {
       return [a[0] + t * rx, a[1] + t * rz];
     };
 
-    const isTollRoad = (r) => r.type === 'motorway' || r.type === 'motorway_link' || (r.name && r.name.toLowerCase().includes('tol'));
+    const renderedRoads = this.prepareCleanOsmRoads(VOID_N_OSM.roads, { excludeToll: true, excludeBusway: true, minLength: 4.0 });
 
-    const normRoadName = (name) => {
-      if (!name) return '';
-      return name.toLowerCase()
-        .replace(/\b(jenderal|letnan|letjen|mayor|mayjen|kolonel|k\.?\s*haji|kh|profesor|prof|doktor|dr|sh|ir)\b/g, '')
-        .replace(/[^a-z0-9]/g, '');
-    };
-
-    const distSqToSeg = (px, pz, x1, z1, x2, z2) => {
-      const dx = x2 - x1;
-      const dz = z2 - z1;
-      const l2 = dx * dx + dz * dz;
-      if (l2 === 0) return (px - x1) * (px - x1) + (pz - z1) * (pz - z1);
-      let t = ((px - x1) * dx + (pz - z1) * dz) / l2;
-      t = Math.max(0, Math.min(1, t));
-      const projX = x1 + t * dx;
-      const projZ = z1 + t * dz;
-      return (px - projX) * (px - projX) + (pz - projZ) * (pz - projZ);
-    };
-
-    const distToPoly = (px, pz, points) => {
-      let minDistSq = Infinity;
-      for (let i = 0; i < points.length - 1; i++) {
-        const dSq = distSqToSeg(px, pz, points[i][0], points[i][1], points[i + 1][0], points[i + 1][1]);
-        if (dSq < minDistSq) minDistSq = dSq;
-      }
-      return Math.sqrt(minDistSq);
-    };
-
-    // Urutkan kandidat jalan dari yang terpanjang agar koridor utama kontinu dipertahankan terlebih dahulu
-    const candidateRoads = VOID_N_OSM.roads.filter((road) => {
-      if (isTollRoad(road)) return false;
-      let totalLen = 0;
-      for (let i = 0; i < road.points.length - 1; i++) {
-        totalLen += Math.hypot(road.points[i + 1][0] - road.points[i][0], road.points[i + 1][1] - road.points[i][1]);
-      }
-      return totalLen >= 4.0;
-    }).sort((a, b) => {
-      const lenA = a.points.reduce((s, p, i) => i === 0 ? 0 : s + Math.hypot(p[0] - a.points[i - 1][0], p[1] - a.points[i - 1][1]), 0);
-      const lenB = b.points.reduce((s, p, i) => i === 0 ? 0 : s + Math.hypot(p[0] - b.points[i - 1][0], p[1] - b.points[i - 1][1]), 0);
-      return lenB - lenA;
-    });
-
-    const renderedRoads = [];
-    candidateRoads.forEach((road) => {
-      const kName = normRoadName(road.name);
-      if (kName) {
-        const midX = road.points.reduce((s, p) => s + p[0], 0) / road.points.length;
-        const midZ = road.points.reduce((s, p) => s + p[1], 0) / road.points.length;
-        const isDupe = renderedRoads.some((other) => {
-          if (normRoadName(other.name) !== kName) return false;
-          return distToPoly(midX, midZ, other.points) < 14;
-        });
-        if (isDupe) return;
-      }
-      renderedRoads.push(road);
-    });
-
-    // Hierarki lebar jalan realistis agar permukiman tidak menjadi lelehan abu-abu dan trotoar tertata rapi
+    // Hierarki lebar jalan terstandar lintas seluruh Void & Core
     renderedRoads.forEach((road) => {
-      let renderWidth = road.width;
-      if (road.type === 'residential' || road.type === 'living_street' || road.type === 'unclassified') {
-        renderWidth = 6.5;
-      } else if (road.type === 'tertiary') {
-        renderWidth = 8.5;
-      } else if (road.type === 'secondary') {
-        renderWidth = 13.0;
-      } else if (road.type === 'primary' || road.type === 'trunk') {
-        renderWidth = Math.min(18.0, Math.max(15.0, road.width));
-      }
+      const renderWidth = this.scaleOsmRoadWidth(road);
       addRoadPolyline(road.points, renderWidth, renderWidth >= 12.0);
     });
 
     const seamCoreRoadConnectors = collectRoadSeamConnectors(VOID_N_OSM.seamCore.roads, VOID_N_OSM.roads, SEAM_N_CORE, SEAM_ROAD_STITCH_MAX)
       .filter((connector) => !insideAnchorSite(connector.from[0], connector.from[1]));
-    seamCoreRoadConnectors.forEach((connector) => {
-      addRoadPolyline([connector.from, connector.to], connector.width, connector.width >= 14);
-    });
+    this.renderCleanSeamConnectors(seamCoreRoadConnectors, roadGeos, sidewalkGeos, insideAnchorSite);
 
     const seamJRoadConnectors = collectRoadSeamConnectors(VOID_N_OSM.roads, VOID_J_OSM.roads, SEAM_N_J, SEAM_ROAD_STITCH_MAX)
       .filter((connector) => !insideAnchorSite(connector.from[0], connector.from[1]));
-    seamJRoadConnectors.forEach((connector) => {
-      addRoadPolyline([connector.from, connector.to], connector.width, connector.width >= 14);
-    });
+    this.renderCleanSeamConnectors(seamJRoadConnectors, roadGeos, sidewalkGeos, insideAnchorSite);
 
     const seamFRoadConnectors = collectRoadSeamConnectors(VOID_N_OSM.roads, VOID_F_OSM.roads, SEAM_N_F, SEAM_ROAD_STITCH_MAX)
       .filter((connector) => !insideAnchorSite(connector.from[0], connector.from[1]));
-    seamFRoadConnectors.forEach((connector) => {
-      addRoadPolyline([connector.from, connector.to], connector.width, connector.width >= 14);
-    });
+    this.renderCleanSeamConnectors(seamFRoadConnectors, roadGeos, sidewalkGeos, insideAnchorSite);
 
     VOID_N_OSM.waterways.forEach((waterway) => {
       const points = waterway.points;
@@ -9082,8 +9016,9 @@ export class CityScene {
     );
     let lampCount = 0;
     renderedRoads.filter((road) => lampNames.has(road.name)).forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [1, -1].forEach((side) => {
-        samplePolyline(road.points, 120, (road.width * 0.5 + 1.4) * side).forEach((p) => {
+        samplePolyline(road.points, 120, (rw * 0.5 + 1.4) * side).forEach((p) => {
           if (insideAnchorSite(p.x, p.z)) return;
           addLampPost(p.x, p.z, p.angle, side);
           lampCount++;
@@ -9100,13 +9035,14 @@ export class CityScene {
 
     const treeRoadKeywords = ['Suprapto', 'Pemuda', 'Rawasari'];
     const treeRoadNames = new Set(
-      VOID_N_OSM.roads
+      renderedRoads
         .filter((road) => road.name && treeRoadKeywords.some((keyword) => road.name.includes(keyword)))
         .map((road) => road.name)
     );
     renderedRoads.filter((road) => treeRoadNames.has(road.name)).forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [1, -1].forEach((side) => {
-        samplePolyline(road.points, 76, (road.width * 0.5 + 6) * side).forEach((p, i) => {
+        samplePolyline(road.points, 76, (rw * 0.5 + 6) * side).forEach((p, i) => {
           addTree(p.x, p.z, 0.85 + (i % 4) * 0.06);
         });
       });
@@ -9246,25 +9182,7 @@ export class CityScene {
     };
 
     const addRoadPolyline = (points, width, hasSidewalk = true) => {
-      for (let i = 0; i < points.length - 1; i++) {
-        const [x1, z1] = points[i];
-        const [x2, z2] = points[i + 1];
-        const len = Math.hypot(x2 - x1, z2 - z1);
-        if (len < 0.5) continue;
-        const angle = Math.atan2(x2 - x1, z2 - z1);
-        const mx = (x1 + x2) * 0.5;
-        const mz = (z1 + z2) * 0.5;
-
-        roadGeos.push(makeBox(width, 0.25, len + 0.8, mx, 0.125, mz, angle));
-        if (hasSidewalk) {
-          const sw = width >= 14 ? 2.8 : 2.2;
-          [-1, 1].forEach((dir) => {
-            const px = Math.cos(angle) * (width * 0.5 + sw * 0.5) * dir;
-            const pz = -Math.sin(angle) * (width * 0.5 + sw * 0.5) * dir;
-            sidewalkGeos.push(makeBox(sw, 0.4, len + 0.8, mx + px, 0.2, mz + pz, angle));
-          });
-        }
-      }
+      this.appendCleanRoadPolyline(roadGeos, sidewalkGeos, points, width, hasSidewalk);
     };
 
     const samplePolyline = (points, step, offset = 0) => {
@@ -9322,19 +9240,18 @@ export class CityScene {
       return [a[0] + t * rx, a[1] + t * rz];
     };
 
-    VOID_O_OSM.roads.forEach((road) => {
-      addRoadPolyline(road.points, road.width, road.width >= 10);
+    const renderedRoads = this.prepareCleanOsmRoads(VOID_O_OSM.roads, { excludeBusway: true, minLength: 4.0 });
+    renderedRoads.forEach((road) => {
+      const renderWidth = this.scaleOsmRoadWidth(road);
+      const isToll = road.type === 'motorway' || road.type === 'motorway_link';
+      addRoadPolyline(road.points, renderWidth, renderWidth >= 12.0 && !isToll);
     });
 
     const seamHRoadConnectors = collectRoadSeamConnectors(VOID_O_OSM.roads, VOID_H_OSM.roads, SEAM_O_H, SEAM_ROAD_STITCH_MAX);
-    seamHRoadConnectors.forEach((connector) => {
-      addRoadPolyline([connector.from, connector.to], connector.width, connector.width >= 10);
-    });
+    this.renderCleanSeamConnectors(seamHRoadConnectors, roadGeos, sidewalkGeos);
 
     const seamGRoadConnectors = collectRoadSeamConnectors(VOID_O_OSM.roads, VOID_G_OSM.roads, SEAM_O_G, SEAM_ROAD_STITCH_MAX);
-    seamGRoadConnectors.forEach((connector) => {
-      addRoadPolyline([connector.from, connector.to], connector.width, connector.width >= 10);
-    });
+    this.renderCleanSeamConnectors(seamGRoadConnectors, roadGeos, sidewalkGeos);
 
     VOID_O_OSM.waterways.forEach((waterway) => {
       const points = waterway.points;
@@ -9387,12 +9304,12 @@ export class CityScene {
           road.points[segmentIndex + 1][0] - road.points[segmentIndex][0],
           road.points[segmentIndex + 1][1] - road.points[segmentIndex][1]
         ),
-        width: road.width,
+        width: this.scaleOsmRoadWidth(road),
         waterWidth
       });
     };
 
-    VOID_O_OSM.roads.forEach((road) => {
+    renderedRoads.forEach((road) => {
       for (let i = 0; i < road.points.length - 1; i++) {
         for (const waterway of VOID_O_OSM.waterways) {
           for (let j = 0; j < waterway.points.length - 1; j++) {
@@ -9441,11 +9358,12 @@ export class CityScene {
     };
 
     const bankEndpoints = [];
-    VOID_O_OSM.roads.forEach((road) => {
+    renderedRoads.forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [road.points[0], road.points[road.points.length - 1]].forEach((point) => {
         const near = nearestWater(point[0], point[1]);
         if (!near.hit || near.best > near.hit.width * 0.5 + 3) return;
-        bankEndpoints.push({ x: point[0], z: point[1], width: road.width, waterIdx: near.hit.idx });
+        bankEndpoints.push({ x: point[0], z: point[1], width: rw, waterIdx: near.hit.idx });
       });
     });
 
@@ -9484,8 +9402,8 @@ export class CityScene {
       if (usedBank.has(keyA) || usedBank.has(keyB)) continue;
       usedBank.add(keyA);
       usedBank.add(keyB);
-      const width = Math.max(6, Math.min(a.width, b.width));
-      addRoadPolyline([[a.x, a.z], [b.x, b.z]], width, width >= 10);
+      const width = this.scaleOsmRoadWidth(Math.max(6, Math.min(a.width, b.width)));
+      addRoadPolyline([[a.x, a.z], [b.x, b.z]], width, width >= 12.0);
       if (!crossings.some((c) => Math.hypot(c.x - crossing.x, c.z - crossing.z) < 12)) {
         crossings.push({
           x: crossing.x,
@@ -9523,9 +9441,10 @@ export class CityScene {
       'Jalan Nusantara Raya'
     ]);
     let lampCount = 0;
-    VOID_O_OSM.roads.filter((road) => lampNames.has(road.name)).forEach((road) => {
+    renderedRoads.filter((road) => lampNames.has(road.name)).forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [1, -1].forEach((side) => {
-        samplePolyline(road.points, 120, (road.width * 0.5 + 1.4) * side).forEach((p) => {
+        samplePolyline(road.points, 120, (rw * 0.5 + 1.4) * side).forEach((p) => {
           addLampPost(p.x, p.z, p.angle, side);
           lampCount++;
         });
@@ -12919,25 +12838,7 @@ export class CityScene {
     const insideAnchorSite = (x, z) => this.isInsideVoidGAnchorSite(x, z);
 
     const addRoadPolyline = (points, width, hasSidewalk = true) => {
-      for (let i = 0; i < points.length - 1; i++) {
-        const [x1, z1] = points[i];
-        const [x2, z2] = points[i + 1];
-        const len = Math.hypot(x2 - x1, z2 - z1);
-        if (len < 0.5) continue;
-        const angle = Math.atan2(x2 - x1, z2 - z1);
-        const mx = (x1 + x2) * 0.5;
-        const mz = (z1 + z2) * 0.5;
-
-        roadGeos.push(makeBox(width, 0.25, len + 0.8, mx, 0.125, mz, angle));
-        if (hasSidewalk) {
-          const sw = width >= 14 ? 2.8 : 2.2;
-          [-1, 1].forEach((dir) => {
-            const px = Math.cos(angle) * (width * 0.5 + sw * 0.5) * dir;
-            const pz = -Math.sin(angle) * (width * 0.5 + sw * 0.5) * dir;
-            sidewalkGeos.push(makeBox(sw, 0.4, len + 0.8, mx + px, 0.2, mz + pz, angle));
-          });
-        }
-      }
+      this.appendCleanRoadPolyline(roadGeos, sidewalkGeos, points, width, hasSidewalk);
     };
 
     const samplePolyline = (points, step, offset = 0) => {
@@ -12995,13 +12896,16 @@ export class CityScene {
       return [a[0] + t * rx, a[1] + t * rz];
     };
 
-    VOID_G_OSM.roads.forEach((road) => {
-      addRoadPolyline(road.points, road.width, road.width >= 10);
+    const renderedRoads = this.prepareCleanOsmRoads(VOID_G_OSM.roads, { excludeBusway: true, minLength: 4.0 });
+    renderedRoads.forEach((road) => {
+      const renderWidth = this.scaleOsmRoadWidth(road);
+      const isToll = road.type === 'motorway' || road.type === 'motorway_link';
+      addRoadPolyline(road.points, renderWidth, renderWidth >= 12.0 && !isToll);
     });
 
     // Konektor gerbang Mabes TNI Cilangkap dari Jalan Hankam Cilangkap.
     const mabesConnector = [[1204.5, 1925.2], [1276, 1949]];
-    addRoadPolyline(mabesConnector, 7, true);
+    addRoadPolyline(mabesConnector, 7.5, false);
 
     VOID_G_OSM.waterways.forEach((waterway) => {
       const points = waterway.points;
@@ -13041,12 +12945,12 @@ export class CityScene {
           road.points[segmentIndex + 1][0] - road.points[segmentIndex][0],
           road.points[segmentIndex + 1][1] - road.points[segmentIndex][1]
         ),
-        width: road.width,
+        width: this.scaleOsmRoadWidth(road),
         waterWidth
       });
     };
 
-    VOID_G_OSM.roads.forEach((road) => {
+    renderedRoads.forEach((road) => {
       for (let i = 0; i < road.points.length - 1; i++) {
         for (const waterway of VOID_G_OSM.waterways) {
           for (let j = 0; j < waterway.points.length - 1; j++) {
@@ -13084,9 +12988,10 @@ export class CityScene {
       'Jalan Mabes Hankam'
     ];
     let lampCount = 0;
-    VOID_G_OSM.roads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+    renderedRoads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [1, -1].forEach((side) => {
-        samplePolyline(road.points, 120, (road.width * 0.5 + 1.4) * side).forEach((p) => {
+        samplePolyline(road.points, 120, (rw * 0.5 + 1.4) * side).forEach((p) => {
           if (insideAnchorSite(p.x, p.z)) return;
           addLampPost(p.x, p.z, p.angle, side);
           lampCount++;
@@ -13101,9 +13006,10 @@ export class CityScene {
       treePositions.push({ x, z, scale });
     };
     ['Jalan Raya Bogor', 'Jalan Suprijadi', 'Jalan Jambore Raya'].forEach((name) => {
-      VOID_G_OSM.roads.filter((road) => road.name === name).forEach((road) => {
+      renderedRoads.filter((road) => road.name === name).forEach((road) => {
+        const rw = this.scaleOsmRoadWidth(road);
         [1, -1].forEach((side) => {
-          samplePolyline(road.points, 76, (road.width * 0.5 + 6) * side).forEach((p, i) => {
+          samplePolyline(road.points, 76, (rw * 0.5 + 6) * side).forEach((p, i) => {
             addTree(p.x, p.z, 0.85 + (i % 4) * 0.06);
           });
         });
@@ -13244,25 +13150,7 @@ export class CityScene {
     const insideAnchorSite = (x, z) => this.isInsideVoidHAnchorSite(x, z);
 
     const addRoadPolyline = (points, width, hasSidewalk = true) => {
-      for (let i = 0; i < points.length - 1; i++) {
-        const [x1, z1] = points[i];
-        const [x2, z2] = points[i + 1];
-        const len = Math.hypot(x2 - x1, z2 - z1);
-        if (len < 0.5) continue;
-        const angle = Math.atan2(x2 - x1, z2 - z1);
-        const mx = (x1 + x2) * 0.5;
-        const mz = (z1 + z2) * 0.5;
-
-        roadGeos.push(makeBox(width, 0.25, len + 0.8, mx, 0.125, mz, angle));
-        if (hasSidewalk) {
-          const sw = width >= 14 ? 2.8 : 2.2;
-          [-1, 1].forEach((dir) => {
-            const px = Math.cos(angle) * (width * 0.5 + sw * 0.5) * dir;
-            const pz = -Math.sin(angle) * (width * 0.5 + sw * 0.5) * dir;
-            sidewalkGeos.push(makeBox(sw, 0.4, len + 0.8, mx + px, 0.2, mz + pz, angle));
-          });
-        }
-      }
+      this.appendCleanRoadPolyline(roadGeos, sidewalkGeos, points, width, hasSidewalk);
     };
 
     const samplePolyline = (points, step, offset = 0) => {
@@ -13320,9 +13208,16 @@ export class CityScene {
       return [a[0] + t * rx, a[1] + t * rz];
     };
 
-    VOID_H_OSM.roads.forEach((road) => {
-      addRoadPolyline(road.points, road.width, road.width >= 10);
+    const renderedRoads = this.prepareCleanOsmRoads(VOID_H_OSM.roads, { excludeBusway: true, minLength: 4.0 });
+    renderedRoads.forEach((road) => {
+      const renderWidth = this.scaleOsmRoadWidth(road);
+      const isToll = road.type === 'motorway' || road.type === 'motorway_link';
+      addRoadPolyline(road.points, renderWidth, renderWidth >= 12.0 && !isToll);
     });
+
+    const seamHgRoadConnectors = collectRoadSeamConnectors(VOID_H_OSM.roads, VOID_G_OSM.roads, SEAM_HG, SEAM_ROAD_STITCH_MAX)
+      .filter((connector) => !insideAnchorSite(connector.from[0], connector.from[1]) && !insideAnchorSite(connector.to[0], connector.to[1]));
+    this.renderCleanSeamConnectors(seamHgRoadConnectors, roadGeos, sidewalkGeos, insideAnchorSite);
 
     VOID_H_OSM.waterways.forEach((waterway) => {
       const points = waterway.points;
@@ -13336,6 +13231,16 @@ export class CityScene {
           makeBox(waterway.width, 0.08, len + 0.6, (x1 + x2) * 0.5, 0.04, (z1 + z2) * 0.5, angle)
         );
       }
+    });
+
+    const seamHgWaterConnectors = collectSeamConnectors(VOID_H_OSM.waterways, VOID_G_OSM.waterways, SEAM_HG, SEAM_WATER_STITCH_MAX);
+    seamHgWaterConnectors.forEach((connector) => {
+      const [x1, z1] = connector.from;
+      const [x2, z2] = connector.to;
+      const length = Math.hypot(x2 - x1, z2 - z1);
+      waterGeos.push(
+        makeBox(connector.width, 0.08, length + 0.6, (x1 + x2) * 0.5, 0.04, (z1 + z2) * 0.5, Math.atan2(x2 - x1, z2 - z1))
+      );
     });
 
     VOID_H_OSM.waterBodies.forEach((body) => {
@@ -13362,12 +13267,12 @@ export class CityScene {
           road.points[segmentIndex + 1][0] - road.points[segmentIndex][0],
           road.points[segmentIndex + 1][1] - road.points[segmentIndex][1]
         ),
-        width: road.width,
+        width: this.scaleOsmRoadWidth(road),
         waterWidth
       });
     };
 
-    VOID_H_OSM.roads.forEach((road) => {
+    renderedRoads.forEach((road) => {
       for (let i = 0; i < road.points.length - 1; i++) {
         for (const waterway of VOID_H_OSM.waterways) {
           for (let j = 0; j < waterway.points.length - 1; j++) {
@@ -13405,9 +13310,10 @@ export class CityScene {
       'Jalan Mohamad Kafi II'
     ];
     let lampCount = 0;
-    VOID_H_OSM.roads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+    renderedRoads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [1, -1].forEach((side) => {
-        samplePolyline(road.points, 120, (road.width * 0.5 + 1.4) * side).forEach((p) => {
+        samplePolyline(road.points, 120, (rw * 0.5 + 1.4) * side).forEach((p) => {
           if (insideAnchorSite(p.x, p.z)) return;
           addLampPost(p.x, p.z, p.angle, side);
           lampCount++;
@@ -13492,6 +13398,8 @@ export class CityScene {
       lamps: lampCount,
       trees: treePositions.length,
       connectors: 0,
+      seamRoads: seamHgRoadConnectors.length,
+      seamWaterways: seamHgWaterConnectors.length,
       drawCalls: 9
     };
   }
@@ -14440,6 +14348,7 @@ export class CityScene {
       if (arms.length < 3) return;
       const [jx, jz] = junctionPoints[index];
       arms.forEach((arm) => {
+        if (arm.type === 'motorway' || arm.type === 'motorway_link') return;
         if (arm.width < 14 || arm.len < arm.width * 0.5 + 8) return;
         const ux = Math.sin(arm.angle) * arm.away;
         const uz = Math.cos(arm.angle) * arm.away;
@@ -14461,7 +14370,7 @@ export class CityScene {
                   0.02,
                   0.55,
                   cx + px * lateral + ux * shift,
-                  0.26,
+                  0.274,
                   cz + pz * lateral + uz * shift,
                   arm.angle
                 )
@@ -14472,18 +14381,18 @@ export class CityScene {
           for (let i = 0; i < 5; i++) {
             const shift = (i - 2) * 1.1;
             junctionCrosswalkGeos.push(
-              makeBox(arm.width - 2.4, 0.02, 0.55, cx + ux * shift, 0.26, cz + uz * shift, arm.angle)
+              makeBox(arm.width - 2.4, 0.02, 0.55, cx + ux * shift, 0.274, cz + uz * shift, arm.angle)
             );
           }
         }
         junctionCrosswalks++;
         if (hasRefuge) {
           junctionRefugeGeos.push(
-            makeBox(JUNCTION_REFUGE_WIDTH, 0.14, 3.6, cx, 0.32, cz, arm.angle)
+            makeBox(JUNCTION_REFUGE_WIDTH, 0.14, 3.6, cx, 0.33, cz, arm.angle)
           );
           [-1, 1].forEach((dir) => {
             junctionTactileGeos.push(
-              makeBox(0.9, 0.06, 0.5, cx + ux * 1.3 * dir, 0.42, cz + uz * 1.3 * dir, arm.angle)
+              makeBox(0.9, 0.06, 0.5, cx + ux * 1.3 * dir, 0.43, cz + uz * 1.3 * dir, arm.angle)
             );
           });
           junctionRefuges++;
@@ -14511,11 +14420,11 @@ export class CityScene {
         const headZ = jz + uz * (along - 1.4);
         const stemX = jx + ux * along;
         const stemZ = jz + uz * along;
-        arrowGeos.push(makeBox(0.32, 0.014, 2.6, stemX, 0.262, stemZ, arm.angle));
+        arrowGeos.push(makeBox(0.32, 0.014, 2.6, stemX, 0.270, stemZ, arm.angle));
         [-0.55, 0.55].forEach((tilt) => {
           const hx = Math.sin(arm.angle + tilt) * arm.away * 0.6;
           const hz = Math.cos(arm.angle + tilt) * arm.away * 0.6;
-          arrowGeos.push(makeBox(0.3, 0.014, 1.2, headX + hx, 0.262, headZ + hz, arm.angle + tilt));
+          arrowGeos.push(makeBox(0.3, 0.014, 1.2, headX + hx, 0.270, headZ + hz, arm.angle + tilt));
         });
         arrows++;
       });
@@ -14545,26 +14454,17 @@ export class CityScene {
         const [x2, z2] = points[i + 1];
         const len = Math.hypot(x2 - x1, z2 - z1);
         if (len < 0.5) continue;
+        roadSegments++;
+        this.appendCleanRoadSegment(roadGeos, hasSidewalk ? sidewalkGeos : null, x1, z1, x2, z2, width, hasSidewalk);
         const angle = Math.atan2(x2 - x1, z2 - z1);
         const mx = (x1 + x2) * 0.5;
         const mz = (z1 + z2) * 0.5;
-        roadSegments++;
-
-        roadGeos.push(makeBox(width, 0.25, len + 0.8, mx, 0.125, mz, angle));
-        if (hasSidewalk) {
-          const sw = width >= 14 ? 2.8 : 2.2;
-          [-1, 1].forEach((dir) => {
-            const px = Math.cos(angle) * (width * 0.5 + sw * 0.5) * dir;
-            const pz = -Math.sin(angle) * (width * 0.5 + sw * 0.5) * dir;
-            sidewalkGeos.push(makeBox(sw, 0.4, len + 0.8, mx + px, 0.2, mz + pz, angle));
-          });
-        }
 
         if (width >= 11) {
           [-1, 1].forEach((dir) => {
             const px = Math.cos(angle) * (width * 0.5 - EDGE_INSET) * dir;
             const pz = -Math.sin(angle) * (width * 0.5 - EDGE_INSET) * dir;
-            markingGeos.push(makeBox(0.2, 0.014, len + 0.3, mx + px, 0.258, mz + pz, angle));
+            markingGeos.push(makeBox(0.2, 0.014, len + 0.15, mx + px, 0.268, mz + pz, angle));
             edgeStrokes++;
           });
         }
@@ -14585,12 +14485,12 @@ export class CityScene {
                 if (run < 2.5) return;
                 const t = (t0 + t1) * 0.5;
                 medianGeos.push(
-                  makeBox(MEDIAN_WIDTH, 0.32, run, x1 + (x2 - x1) * t, 0.41, z1 + (z2 - z1) * t, angle)
+                  makeBox(MEDIAN_WIDTH, 0.32, run, x1 + (x2 - x1) * t, 0.42, z1 + (z2 - z1) * t, angle)
                 );
                 medians++;
               });
             } else {
-              medianGeos.push(makeBox(MEDIAN_WIDTH, 0.32, len - 3, mx, 0.41, mz, angle));
+              medianGeos.push(makeBox(MEDIAN_WIDTH, 0.32, len - 3, mx, 0.42, mz, angle));
               medians++;
             }
           }
@@ -14605,7 +14505,7 @@ export class CityScene {
                 0.014,
                 DASH_LEN,
                 x1 + (x2 - x1) * t,
-                0.258,
+                0.268,
                 z1 + (z2 - z1) * t,
                 angle
               )
@@ -14722,10 +14622,17 @@ export class CityScene {
       }
     };
 
-    VOID_I_OSM.roads.forEach((r) => {
+    const renderedRoads = this.prepareCleanOsmRoads(VOID_I_OSM.roads, { excludeBusway: true, minLength: 4.0 });
+    renderedRoads.forEach((r) => {
+      const renderWidth = this.scaleOsmRoadWidth(r);
+      const isToll = r.type === 'motorway' || r.type === 'motorway_link';
       const hasMedian = (r.type === 'motorway' || r.type === 'trunk' || r.type === 'primary') && r.width >= 16;
-      addRoadPolyline(r.points, r.width, r.width >= 10, hasMedian);
+      addRoadPolyline(r.points, renderWidth, renderWidth >= 12.0 && !isToll, hasMedian);
     });
+
+    const seamHiRoadConnectors = collectRoadSeamConnectors(VOID_H_OSM.roads, VOID_I_OSM.roads, SEAM_HI, SEAM_ROAD_STITCH_MAX)
+      .filter((connector) => !insideAnchorSite(connector.from[0], connector.from[1]) && !insideAnchorSite(connector.to[0], connector.to[1]));
+    this.renderCleanSeamConnectors(seamHiRoadConnectors, roadGeos, sidewalkGeos, insideAnchorSite);
 
     VOID_I_OSM.waterways.forEach((waterway) => {
       const points = waterway.points;
@@ -14739,6 +14646,16 @@ export class CityScene {
           makeBox(waterway.width, 0.08, len + 0.6, (x1 + x2) * 0.5, 0.04, (z1 + z2) * 0.5, angle)
         );
       }
+    });
+
+    const seamHiWaterConnectors = collectSeamConnectors(VOID_H_OSM.waterways, VOID_I_OSM.waterways, SEAM_HI, SEAM_WATER_STITCH_MAX);
+    seamHiWaterConnectors.forEach((connector) => {
+      const [x1, z1] = connector.from;
+      const [x2, z2] = connector.to;
+      const length = Math.hypot(x2 - x1, z2 - z1);
+      waterGeos.push(
+        makeBox(connector.width, 0.08, length + 0.6, (x1 + x2) * 0.5, 0.04, (z1 + z2) * 0.5, Math.atan2(x2 - x1, z2 - z1))
+      );
     });
 
     VOID_I_OSM.waterBodies.forEach((body) => {
@@ -14765,12 +14682,12 @@ export class CityScene {
           road.points[segmentIndex + 1][0] - road.points[segmentIndex][0],
           road.points[segmentIndex + 1][1] - road.points[segmentIndex][1]
         ),
-        width: road.width,
+        width: this.scaleOsmRoadWidth(road),
         waterWidth
       });
     };
 
-    VOID_I_OSM.roads.forEach((road) => {
+    renderedRoads.forEach((road) => {
       for (let i = 0; i < road.points.length - 1; i++) {
         for (const waterway of VOID_I_OSM.waterways) {
           for (let j = 0; j < waterway.points.length - 1; j++) {
@@ -14814,10 +14731,11 @@ export class CityScene {
     // koridor panjang tampak tanpa penerangan.
     const lampSpacing = 55;
     const lampRows = new Map([[1, []], [-1, []]]);
-    VOID_I_OSM.roads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+    renderedRoads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [1, -1].forEach((side) => {
         const row = lampRows.get(side);
-        samplePolyline(road.points, lampSpacing * 0.5, (road.width * 0.5 + 1.4) * side).forEach((p) => {
+        samplePolyline(road.points, lampSpacing * 0.5, (rw * 0.5 + 1.4) * side).forEach((p) => {
           if (insideAnchorSite(p.x, p.z)) return;
           if (row.some((l) => Math.hypot(l.x - p.x, l.z - p.z) < lampSpacing)) return;
           row.push({ x: p.x, z: p.z });
@@ -14952,6 +14870,8 @@ export class CityScene {
       railways: VOID_I_OSM.railways.length,
       railPoints: VOID_I_OSM.railways.reduce((sum, rail) => sum + rail.points.length, 0),
       connectors: 1,
+      seamRoads: seamHiRoadConnectors.length,
+      seamWaterways: seamHiWaterConnectors.length,
       drawCalls: 13
     };
   }
@@ -15038,25 +14958,7 @@ export class CityScene {
     const insideAnchorSite = (x, z) => this.isInsideVoidJAnchorSite(x, z);
 
     const addRoadPolyline = (points, width, hasSidewalk = true) => {
-      for (let i = 0; i < points.length - 1; i++) {
-        const [x1, z1] = points[i];
-        const [x2, z2] = points[i + 1];
-        const len = Math.hypot(x2 - x1, z2 - z1);
-        if (len < 0.5) continue;
-        const angle = Math.atan2(x2 - x1, z2 - z1);
-        const mx = (x1 + x2) * 0.5;
-        const mz = (z1 + z2) * 0.5;
-
-        roadGeos.push(makeBox(width, 0.25, len + 0.8, mx, 0.125, mz, angle));
-        if (hasSidewalk) {
-          const sw = width >= 14 ? 2.8 : 2.2;
-          [-1, 1].forEach((dir) => {
-            const px = Math.cos(angle) * (width * 0.5 + sw * 0.5) * dir;
-            const pz = -Math.sin(angle) * (width * 0.5 + sw * 0.5) * dir;
-            sidewalkGeos.push(makeBox(sw, 0.4, len + 0.8, mx + px, 0.2, mz + pz, angle));
-          });
-        }
-      }
+      this.appendCleanRoadPolyline(roadGeos, sidewalkGeos, points, width, hasSidewalk);
     };
 
     const samplePolyline = (points, step, offset = 0) => {
@@ -15163,14 +15065,15 @@ export class CityScene {
       }
     };
 
-    VOID_J_OSM.roads.forEach((road) => {
-      addRoadPolyline(road.points, road.width, road.width >= 10);
+    const renderedRoads = this.prepareCleanOsmRoads(VOID_J_OSM.roads, { excludeBusway: true, minLength: 4.0 });
+    renderedRoads.forEach((road) => {
+      const renderWidth = this.scaleOsmRoadWidth(road);
+      const isToll = road.type === 'motorway' || road.type === 'motorway_link';
+      addRoadPolyline(road.points, renderWidth, renderWidth >= 12.0 && !isToll);
     });
 
     const seamRoadConnectors = collectRoadSeamConnectors(VOID_E_OSM.roads, VOID_J_OSM.roads, SEAM_EJ, SEAM_ROAD_STITCH_MAX);
-    seamRoadConnectors.forEach((connector) => {
-      addRoadPolyline([connector.from, connector.to], connector.width, connector.width >= 10);
-    });
+    this.renderCleanSeamConnectors(seamRoadConnectors, roadGeos, sidewalkGeos);
 
     // Air OSM duduk 0,06 di atas kubus air bangun-tangan (0,04) agar tidak z-fight.
     let waterwayCaps = 0;
@@ -15224,12 +15127,12 @@ export class CityScene {
           road.points[segmentIndex + 1][0] - road.points[segmentIndex][0],
           road.points[segmentIndex + 1][1] - road.points[segmentIndex][1]
         ),
-        width: road.width,
+        width: this.scaleOsmRoadWidth(road),
         waterWidth
       });
     };
 
-    VOID_J_OSM.roads.forEach((road) => {
+    renderedRoads.forEach((road) => {
       for (let i = 0; i < road.points.length - 1; i++) {
         for (const waterway of VOID_J_OSM.waterways) {
           for (let j = 0; j < waterway.points.length - 1; j++) {
@@ -15269,10 +15172,11 @@ export class CityScene {
     let lampCount = 0;
     const lampSpacing = 55;
     const lampRows = new Map([[1, []], [-1, []]]);
-    VOID_J_OSM.roads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+    renderedRoads.filter((road) => lampRoads.includes(road.name)).forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
       [1, -1].forEach((side) => {
         const row = lampRows.get(side);
-        samplePolyline(road.points, lampSpacing * 0.5, (road.width * 0.5 + 1.4) * side).forEach((p) => {
+        samplePolyline(road.points, lampSpacing * 0.5, (rw * 0.5 + 1.4) * side).forEach((p) => {
           if (insideAnchorSite(p.x, p.z)) return;
           if (row.some((l) => Math.hypot(l.x - p.x, l.z - p.z) < lampSpacing)) return;
           row.push({ x: p.x, z: p.z });
@@ -21964,7 +21868,7 @@ export class CityScene {
       // Sidewalk/curb casing beneath arterial OSM roads
       const arterialCurbGeo = this.buildMergedRibbonGeometry(
         arterialWays,
-        (r) => (r.t === 'motorway' || r.t === 'trunk' ? 14.5 : 11.2),
+        (r) => (r.t === 'motorway' || r.t === 'trunk' ? 17.5 : 15.5),
         (r) => (r.l ? 0.33 : 0.048),
         true
       );
@@ -21974,7 +21878,7 @@ export class CityScene {
 
       const arterialGeo = this.buildMergedRibbonGeometry(
         arterialWays,
-        (r) => (r.t === 'motorway' || r.t === 'trunk' ? 12.0 : 9.2),
+        (r) => (r.t === 'motorway' || r.t === 'trunk' ? 15.0 : 13.5),
         (r) => (r.l ? 0.35 : 0.055),
         true
       );
@@ -21998,7 +21902,7 @@ export class CityScene {
 
       const localGeo = this.buildMergedRibbonGeometry(
         localWays,
-        (r) => (r.t === 'secondary' ? 6.6 : r.t === 'tertiary' ? 4.8 : 3.5),
+        (r) => (r.t === 'secondary' ? 11.0 : r.t === 'tertiary' ? 7.5 : 5.5),
         () => 0.05,
         true
       );
