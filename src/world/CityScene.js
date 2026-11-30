@@ -17,6 +17,8 @@ import { VOID_L_OSM } from '../data/void_l_osm.js';
 import { VOID_M_OSM } from '../data/void_m_osm.js';
 import { VOID_N_OSM } from '../data/void_n_osm.js';
 import { VOID_O_OSM } from '../data/void_o_osm.js';
+import { VOID_P_OSM } from '../data/void_p_osm.js';
+import { VOID_Q_OSM } from '../data/void_q_osm.js';
 
 const VOID_C_CONNECTOR_PATHS = [
   [[-1043.2, -422.7], [-1030, -414.5], [-1000, -412.5], [-975, -412.5], [-955, -413.5]],
@@ -548,10 +550,41 @@ const SEAM_MG = { axis: 'z', value: 1375, min: 960, max: 1450 };
 const SEAM_N_CORE = { axis: 'x', value: 317, min: -493, max: 560 };
 const SEAM_N_J = { axis: 'z', value: -615, min: 317, max: 960 };
 const SEAM_N_F = { axis: 'x', value: 960, min: -150, max: 560 };
+const VOID_P_CLIP_BOX = { minX: -240, maxX: 380, minZ: 560, maxZ: 1120 };
+const VOID_P_ANCHOR_SITES = [
+  [-135, -55, 735, 815],   // Kemang Village
+  [-225, -135, 1065, 1110], // Arkadia Green Park
+  [-140, -90, 1015, 1055]   // Alamanda / 18 Office Park
+];
+const VOID_P_LEGACY_RECTS = [
+  [-138, -52, 715, 835] // Klaster butik Kemang legacy di buildSouthJakartaInfillAndParks
+];
+
+const VOID_Q_CLIP_BOX = { minX: 380, maxX: 960, minZ: 560, maxZ: 1375 };
+const VOID_Q_ANCHOR_SITES = [
+  [835, 960, 940, 1105],  // Bandara Halim Perdanakusuma (apron & landasan)
+  [675, 755, 685, 765],   // Simpang Susun Cawang
+  [850, 925, 1330, 1375]  // Terminal Pinang Ranti
+];
+const VOID_Q_LEGACY_RECTS = [
+  [610, 750, 560, 700],   // Blok komersial Otista-Cawang legacy
+  [790, 960, 870, 1130]   // Kompleks aviasi & barak militer Halim legacy
+];
+
 const SEAM_O_H = { axis: 'z', value: 2230, min: -240, max: 380 };
 const SEAM_O_G = { axis: 'x', value: 380, min: 2230, max: 2710 };
 const SEAM_HG = { axis: 'x', value: 380, min: 1375, max: 2230 };
 const SEAM_HI = { axis: 'x', value: -240, min: 1120, max: 1460 };
+const SEAM_P_CORE = { axis: 'z', value: 560, min: -240, max: 317 };
+const SEAM_P_N = { axis: 'z', value: 560, min: 317, max: 380 };
+const SEAM_PI = { axis: 'x', value: -240, min: 560, max: 1120 };
+const SEAM_PH = { axis: 'z', value: 1120, min: -240, max: 380 };
+const SEAM_PQ = { axis: 'x', value: 380, min: 560, max: 1120 };
+const SEAM_QN = { axis: 'z', value: 560, min: 380, max: 960 };
+const SEAM_QH = { axis: 'x', value: 380, min: 1120, max: 1375 };
+const SEAM_QG = { axis: 'z', value: 1375, min: 380, max: 960 };
+const SEAM_QL = { axis: 'x', value: 960, min: 560, max: 960 };
+const SEAM_QM = { axis: 'x', value: 960, min: 960, max: 1375 };
 
 // Jahit ujung utara rel Senen-Kemayoran bangun-tangan (255, -670) ke ujung
 // selatan dataset KRL Tanjung Priuk-Kemayoran (222,6, -615,2).
@@ -736,6 +769,10 @@ export class CityScene {
     this.buildVoidNInfill();
     this.buildVoidOFabric();
     this.buildVoidOInfill();
+    this.buildVoidPFabric();
+    this.buildVoidPInfill();
+    this.buildVoidQFabric();
+    this.buildVoidQInfill();
     this.buildVoidBInfillAndIndustry();
     this.buildVoidBTransit();
     this.buildEastJakartaInfrastructure();
@@ -2160,9 +2197,9 @@ export class CityScene {
     soepomoFlyover.castShadow = true;
     this.proceduralGroup.add(soepomoFlyover);
 
-    // Jalan Pasar Minggu & Dr. Soepomo At-Grade
+    // Jalan Dr. Soepomo hingga batas utara Void P (Z=560); Pasar Minggu Raya ditangani VOID_P_OSM
     buildRoadSegment(248, 390, 248, 460, 18, false);
-    buildRoadSegment(248, 525, 248, 620, 18, false);
+    buildRoadSegment(248, 525, 248, 560, 18, false);
 
     // =========================================================================
     // 11. Perpanjangan Viaduk Layang MRT Fase 1 (Fatmawati - Lebak Bulus)
@@ -2299,9 +2336,8 @@ export class CityScene {
     // =========================================================================
     // 13. Koridor Arteri Mampang Prapatan & Underpass Mampang-Kuningan
     // =========================================================================
-    // Arteri Mampang Prapatan ke arah Warung Buncit
-    buildRoadSegment(135.0, 435.0, 125.0, 580.0, 22, true);
-    buildRoadSegment(125.0, 580.0, 115.0, 740.0, 20, true);
+    // Arteri Mampang Prapatan hingga batas utara Void P (Z=560); selatan Z=560 ditangani VOID_P_OSM
+    buildRoadSegment(135.0, 435.0, 126.4, 560.0, 22, true);
 
     // Underpass Mampang-Kuningan (Y=-3.5m Depressed Tunnel Cutting Under Gatot Subroto)
     const underpassGroup = new THREE.Group();
@@ -2334,9 +2370,7 @@ export class CityScene {
     });
     this.proceduralGroup.add(antasariFlyoverGroup);
 
-    // Arteri Bawah Jl. Pangeran Antasari & Kemang Raya
-    buildRoadSegment(-85, 680, -85, 900, 16, false);
-    buildRoadSegment(-105, 740, -50, 820, 14, false); // Kemang Raya cross
+    // Jalan permukaan Pangeran Antasari & Kemang Raya kini ditangani VOID_P_OSM; flyover Y=9.0 tetap aktif
 
     // =========================================================================
     // 14. Boulevard Jl. Metro Pondok Indah & Bundaran PIM
@@ -3894,8 +3928,7 @@ export class CityScene {
     // (Segmen di dalam koridor Void N dirender secara autentik & presisi via VOID_N_OSM;
     // segmen luar ke arah Cawang, Pulogadung, & Duren Sawit tetap terhubung rapi di sini)
     // =========================================================================
-    // A. Koridor Jl. Matraman Raya -> Jl. Jatinegara Barat/Timur -> Jl. Otista -> Cawang
-    addRoad(640, 580, 712, 724, 24, true, 3.5);   // Jl. Otista ke Simpang Susun Cawang
+    // A. Koridor Jl. Matraman Raya -> Jl. Jatinegara Barat/Timur -> Jl. Otista -> Cawang (permukaan Cawang-Otista ditangani VOID_Q_OSM)
 
     // B. Koridor Jl. Pemuda & Jl. Pramuka (Poros Rawamangun ke Matraman)
     addRoad(945, -57, 1350, -30, 22, true, 3.0);  // Jl. Pemuda Timur (Menuju Pulogadung)
@@ -3907,12 +3940,10 @@ export class CityScene {
     addCurvedRamp(800, 520, 0.8, 870, 520, 6.0, 11.0);
     addCurvedRamp(870, 520, 6.0, 940, 520, 0.8, 11.0);
 
-    // D. Koridor Jl. DI Panjaitan & Jl. Mayjen Sutoyo (Arteri By-Pass Bawah Tol)
-    addRoad(720, 320, 712, 724, 22, true, 3.0);   // Kebon Nanas ke Cawang
-    addRoad(712, 724, 780, 950, 22, true, 3.0);   // Cawang ke PGC Cililitan
+    // D. Koridor Jl. DI Panjaitan & Jl. Mayjen Sutoyo (selatan z=560 ditangani VOID_Q_OSM; bagian utara ke Kebon Nanas via Void N)
 
-    // E. Koridor Jl. Raya Pondok Gede & Akses Halim / TMII / Lubang Buaya
-    addRoad(893, 993, 1182, 1324, 18, false);     // Akses Bandara Halim ke Monumen Pancasila Sakti
+    // E. Koridor Jl. Raya Pondok Gede & Akses Halim / TMII / Lubang Buaya (mulai tepi timur Void Q x=960 agar tidak memotong landasan Halim)
+    addRoad(960, 1070, 1182, 1324, 18, false);    // Tepian Pondok Gede ke Monumen Pancasila Sakti
     addRoad(1182, 1324, 1040, 1551, 18, false);   // Monumen Pancasila Sakti ke Gerbang TMII
     addRoad(1040, 1551, 1040, 1480, 20, true, 2.5); // Jl. Raya Taman Mini ke Akses Tol Jagorawi
 
@@ -9832,6 +9863,973 @@ export class CityScene {
       nightWindows,
       drawCalls: 6
     };
+  }
+
+  /**
+   * Builder jaringan OSM bersama (jalan bebas barcode, trotoar flush tanpa
+   * speedbump, waterway, waterBodies, jembatan otomatis + bankConnectors, PJU,
+   * pohon tepi jalan/kali) dengan anggaran tetap 9 draw call per band.
+   */
+  buildVoidOsmFabric(cfg) {
+    const {
+      prefix,
+      dataset,
+      anchorSites = [],
+      excludeToll = false,
+      roadSeams = [],
+      waterSeams = [],
+      lampRoads = [],
+      treeRoadNames = [],
+      treeWaterRegex,
+      statsProp
+    } = cfg;
+
+    const roadMat = new THREE.MeshStandardMaterial({
+      color: 0x3b4a5f,
+      roughness: 0.78,
+      metalness: 0.12
+    });
+    const sidewalkMat = new THREE.MeshStandardMaterial({
+      map: TextureGenerator.createSidewalkTexture(),
+      color: 0xb9c4d2,
+      roughness: 0.82
+    });
+    const waterMat = new THREE.MeshStandardMaterial({
+      color: 0x075985,
+      roughness: 0.2,
+      metalness: 0.5,
+      transparent: true,
+      opacity: 0.95
+    });
+    this.registerNightMaterial(waterMat, {
+      emissive: WATER_NIGHT_EMISSIVE,
+      nightIntensity: WATER_NIGHT_INTENSITY
+    });
+    const bridgeMat = new THREE.MeshStandardMaterial({
+      color: 0x475569,
+      roughness: 0.7
+    });
+    const lampPoleMat = new THREE.MeshStandardMaterial({
+      color: 0x334155,
+      metalness: 0.7,
+      roughness: 0.4
+    });
+
+    const roadGeos = [];
+    const sidewalkGeos = [];
+    const waterGeos = [];
+    const waterBodyGeos = [];
+    const bridgeGeos = [];
+    const lampPoleGeos = [];
+    const lampBulbGeos = [];
+
+    const makeBox = (w, h, d, x, y, z, rotY = 0) => {
+      const g = new THREE.BoxGeometry(w, h, d);
+      if (rotY !== 0) g.rotateY(rotY);
+      g.translate(x, y, z);
+      return g;
+    };
+
+    const insideAnchorSite = (x, z) => anchorSites.some(
+      ([x1, x2, z1, z2]) => x >= x1 && x <= x2 && z >= z1 && z <= z2
+    );
+
+    const addRoadPolyline = (points, width, hasSidewalk = true) => {
+      this.appendCleanRoadPolyline(roadGeos, sidewalkGeos, points, width, hasSidewalk, insideAnchorSite);
+    };
+
+    const samplePolyline = (points, step, offset = 0) => {
+      const samples = [];
+      let next = step * 0.5;
+      let travelled = 0;
+      for (let i = 0; i < points.length - 1; i++) {
+        const [x1, z1] = points[i];
+        const [x2, z2] = points[i + 1];
+        const dx = x2 - x1;
+        const dz = z2 - z1;
+        const len = Math.hypot(dx, dz);
+        if (len < 0.5) continue;
+        const angle = Math.atan2(dx, dz);
+        const px = Math.cos(angle) * offset;
+        const pz = -Math.sin(angle) * offset;
+        while (next <= travelled + len) {
+          const t = (next - travelled) / len;
+          samples.push({ x: x1 + dx * t + px, z: z1 + dz * t + pz, angle });
+          next += step;
+        }
+        travelled += len;
+      }
+      return samples;
+    };
+
+    const addLampPost = (x, z, angle, side) => {
+      const px = Math.cos(angle);
+      const pz = -Math.sin(angle);
+      const pole = new THREE.CylinderGeometry(0.16, 0.24, 8.5, 6);
+      pole.translate(x, 4.25, z);
+      lampPoleGeos.push(pole);
+
+      const arm = new THREE.BoxGeometry(3.2, 0.14, 0.14);
+      arm.rotateY(angle);
+      arm.translate(x - px * 1.6 * side, 8.4, z - pz * 1.6 * side);
+      lampPoleGeos.push(arm);
+
+      const bulb = new THREE.SphereGeometry(0.34, 8, 8);
+      bulb.translate(x - px * 3.2 * side, 8.15, z - pz * 3.2 * side);
+      lampBulbGeos.push(bulb);
+      this.recordMergedPjuLamp(x, z, angle, side);
+    };
+
+    const segmentIntersection = (a, b, c, d) => {
+      const rx = b[0] - a[0];
+      const rz = b[1] - a[1];
+      const sx = d[0] - c[0];
+      const sz = d[1] - c[1];
+      const den = rx * sz - rz * sx;
+      if (Math.abs(den) < 1e-9) return null;
+      const t = ((c[0] - a[0]) * sz - (c[1] - a[1]) * sx) / den;
+      const u = ((c[0] - a[0]) * rz - (c[1] - a[1]) * rx) / den;
+      if (t <= 0 || t >= 1 || u <= 0 || u >= 1) return null;
+      return [a[0] + t * rx, a[1] + t * rz];
+    };
+
+    const renderedRoads = this.prepareCleanOsmRoads(dataset.roads, { excludeToll, excludeBusway: true, minLength: 4.0 });
+    renderedRoads.forEach((road) => {
+      const renderWidth = this.scaleOsmRoadWidth(road);
+      const isToll = road.type === 'motorway' || road.type === 'motorway_link';
+      addRoadPolyline(road.points, renderWidth, renderWidth >= 12.0 && !isToll);
+    });
+
+    let totalSeamRoads = 0;
+    roadSeams.forEach(({ a, b, seam }) => {
+      const conns = collectRoadSeamConnectors(a, b, seam, SEAM_ROAD_STITCH_MAX)
+        .filter((c) => !insideAnchorSite(c.from[0], c.from[1]) && !insideAnchorSite(c.to[0], c.to[1]));
+      this.renderCleanSeamConnectors(conns, roadGeos, sidewalkGeos, insideAnchorSite);
+      totalSeamRoads += conns.length;
+    });
+
+    dataset.waterways.forEach((waterway) => {
+      const points = waterway.points;
+      for (let i = 0; i < points.length - 1; i++) {
+        const [x1, z1] = points[i];
+        const [x2, z2] = points[i + 1];
+        const len = Math.hypot(x2 - x1, z2 - z1);
+        if (len < 0.5) continue;
+        waterGeos.push(
+          makeBox(waterway.width, 0.08, len + 0.6, (x1 + x2) * 0.5, 0.04, (z1 + z2) * 0.5, Math.atan2(x2 - x1, z2 - z1))
+        );
+      }
+    });
+
+    let totalSeamWaterways = 0;
+    waterSeams.forEach(({ a, b, seam }) => {
+      const conns = collectSeamConnectors(a, b, seam, SEAM_WATER_STITCH_MAX);
+      conns.forEach((connector) => {
+        const [x1, z1] = connector.from;
+        const [x2, z2] = connector.to;
+        const length = Math.hypot(x2 - x1, z2 - z1);
+        waterGeos.push(
+          makeBox(connector.width, 0.08, length + 0.6, (x1 + x2) * 0.5, 0.04, (z1 + z2) * 0.5, Math.atan2(x2 - x1, z2 - z1))
+        );
+      });
+      totalSeamWaterways += conns.length;
+    });
+
+    dataset.waterBodies.forEach((body) => {
+      if (body.points.length < 4) return;
+      const shape = new THREE.Shape();
+      shape.moveTo(body.points[0][0], -body.points[0][1]);
+      for (let i = 1; i < body.points.length; i++) {
+        shape.lineTo(body.points[i][0], -body.points[i][1]);
+      }
+      const geometry = new THREE.ShapeGeometry(shape);
+      geometry.rotateX(-Math.PI / 2);
+      geometry.translate(0, 0.045, 0);
+      waterBodyGeos.push(geometry);
+    });
+
+    const crossings = [];
+    const addCrossing = (hit, road, segmentIndex, waterWidth) => {
+      if (insideAnchorSite(hit[0], hit[1])) return;
+      if (crossings.some((c) => Math.hypot(c.x - hit[0], c.z - hit[1]) < 12)) return;
+      crossings.push({
+        x: hit[0],
+        z: hit[1],
+        angle: Math.atan2(
+          road.points[segmentIndex + 1][0] - road.points[segmentIndex][0],
+          road.points[segmentIndex + 1][1] - road.points[segmentIndex][1]
+        ),
+        width: this.scaleOsmRoadWidth(road),
+        waterWidth
+      });
+    };
+
+    renderedRoads.forEach((road) => {
+      for (let i = 0; i < road.points.length - 1; i++) {
+        for (const waterway of dataset.waterways) {
+          for (let j = 0; j < waterway.points.length - 1; j++) {
+            const hit = segmentIntersection(
+              road.points[i], road.points[i + 1],
+              waterway.points[j], waterway.points[j + 1]
+            );
+            if (hit) addCrossing(hit, road, i, waterway.width);
+          }
+        }
+      }
+    });
+
+    const waterSegments = [];
+    dataset.waterways.forEach((waterway) => {
+      for (let i = 0; i < waterway.points.length - 1; i++) {
+        waterSegments.push({
+          ax: waterway.points[i][0],
+          az: waterway.points[i][1],
+          bx: waterway.points[i + 1][0],
+          bz: waterway.points[i + 1][1],
+          width: waterway.width
+        });
+      }
+    });
+
+    const nearestWater = (x, z) => {
+      let best = Infinity;
+      let hit = null;
+      for (let idx = 0; idx < waterSegments.length; idx++) {
+        const seg = waterSegments[idx];
+        const dx = seg.bx - seg.ax;
+        const dz = seg.bz - seg.az;
+        const len2 = dx * dx + dz * dz;
+        let t = len2 ? ((x - seg.ax) * dx + (z - seg.az) * dz) / len2 : 0;
+        t = Math.max(0, Math.min(1, t));
+        const px = seg.ax + dx * t;
+        const pz = seg.az + dz * t;
+        const dist = Math.hypot(x - px, z - pz);
+        if (dist < best) {
+          best = dist;
+          hit = { x: px, z: pz, width: seg.width, idx };
+        }
+      }
+      return { best, hit };
+    };
+
+    const bankEndpoints = [];
+    renderedRoads.forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
+      [road.points[0], road.points[road.points.length - 1]].forEach((point) => {
+        const near = nearestWater(point[0], point[1]);
+        if (!near.hit || near.best > near.hit.width * 0.5 + 3) return;
+        bankEndpoints.push({ x: point[0], z: point[1], width: rw, waterIdx: near.hit.idx });
+      });
+    });
+
+    const bankCandidates = [];
+    for (let i = 0; i < bankEndpoints.length; i++) {
+      for (let j = i + 1; j < bankEndpoints.length; j++) {
+        const a = bankEndpoints[i];
+        const b = bankEndpoints[j];
+        const gap = Math.hypot(b.x - a.x, b.z - a.z);
+        if (gap < 3 || gap > 26) continue;
+        if (Math.abs(a.waterIdx - b.waterIdx) > 1) continue;
+        const midX = (a.x + b.x) * 0.5;
+        const midZ = (a.z + b.z) * 0.5;
+        if (insideAnchorSite(midX, midZ)) continue;
+        let crossing = null;
+        let crossingIdx = -1;
+        for (let k = 0; k < waterSegments.length; k++) {
+          const seg = waterSegments[k];
+          const hit = segmentIntersection([a.x, a.z], [b.x, b.z], [seg.ax, seg.az], [seg.bx, seg.bz]);
+          if (hit) {
+            crossing = { x: hit[0], z: hit[1], width: seg.width };
+            crossingIdx = k;
+            break;
+          }
+        }
+        if (!crossing) continue;
+        if (crossingIdx !== a.waterIdx && crossingIdx !== b.waterIdx) continue;
+        bankCandidates.push({ a, b, gap, crossing });
+      }
+    }
+    bankCandidates.sort((p, q) => p.gap - q.gap);
+
+    const usedBank = new Set();
+    let bridgeConnectors = 0;
+    for (const candidate of bankCandidates) {
+      const { a, b, crossing } = candidate;
+      const keyA = `${a.x.toFixed(1)}:${a.z.toFixed(1)}`;
+      const keyB = `${b.x.toFixed(1)}:${b.z.toFixed(1)}`;
+      if (usedBank.has(keyA) || usedBank.has(keyB)) continue;
+      usedBank.add(keyA);
+      usedBank.add(keyB);
+      const width = this.scaleOsmRoadWidth(Math.max(6, Math.min(a.width, b.width)));
+      addRoadPolyline([[a.x, a.z], [b.x, b.z]], width, width >= 12.0);
+      if (!crossings.some((c) => Math.hypot(c.x - crossing.x, c.z - crossing.z) < 12)) {
+        crossings.push({
+          x: crossing.x,
+          z: crossing.z,
+          angle: Math.atan2(b.x - a.x, b.z - a.z),
+          width,
+          waterWidth: crossing.width
+        });
+      }
+      bridgeConnectors++;
+    }
+
+    crossings.forEach((bridge) => {
+      this.addBridgeDeck(bridgeGeos, roadGeos, bridge);
+    });
+
+    if (!this.pjuBulbMat) {
+      this.pjuBulbMat = new THREE.MeshStandardMaterial({
+        color: 0xfef08a,
+        emissive: 0xfef08a,
+        emissiveIntensity: 0.0,
+        roughness: 0.2
+      });
+      this.pjuBulbMat.name = 'pju-bulb';
+      this.glowMaterials.push(this.pjuBulbMat);
+    }
+
+    const lampNameSet = new Set(lampRoads);
+    let lampCount = 0;
+    renderedRoads.filter((road) => lampNameSet.has(road.name)).forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
+      [1, -1].forEach((side) => {
+        samplePolyline(road.points, 120, (rw * 0.5 + 1.4) * side).forEach((p) => {
+          if (insideAnchorSite(p.x, p.z)) return;
+          addLampPost(p.x, p.z, p.angle, side);
+          lampCount++;
+        });
+      });
+    });
+
+    const treePositions = [];
+    const addTree = (x, z, scale) => {
+      if (insideAnchorSite(x, z)) return;
+      if (treePositions.some((t) => Math.hypot(t.x - x, t.z - z) < 7)) return;
+      treePositions.push({ x, z, scale });
+    };
+
+    const treeRoadSet = new Set(treeRoadNames);
+    renderedRoads.filter((road) => treeRoadSet.has(road.name)).forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
+      [1, -1].forEach((side) => {
+        samplePolyline(road.points, 76, (rw * 0.5 + 6) * side).forEach((p, i) => {
+          addTree(p.x, p.z, 0.85 + (i % 4) * 0.06);
+        });
+      });
+    });
+    if (treeWaterRegex) {
+      dataset.waterways
+        .filter((waterway) => treeWaterRegex.test(waterway.name))
+        .forEach((waterway) => {
+          [1, -1].forEach((side) => {
+            samplePolyline(waterway.points, 64, (waterway.width * 0.5 + 6) * side).forEach((p, i) => {
+              addTree(p.x, p.z, 0.9 + (i % 5) * 0.05);
+            });
+          });
+        });
+    }
+
+    if (treePositions.length > 0) {
+      const dummy = new THREE.Object3D();
+      const trunkGeo = new THREE.CylinderGeometry(0.26, 0.38, 4.2, 5);
+      const foliageGeo = new THREE.ConeGeometry(2.6, 6.2, 6);
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3e2723, roughness: 0.9 });
+      const foliageMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.85 });
+      const trunkMesh = new THREE.InstancedMesh(trunkGeo, trunkMat, treePositions.length);
+      const foliageMesh = new THREE.InstancedMesh(foliageGeo, foliageMat, treePositions.length);
+      trunkMesh.name = `${prefix}-tree-trunks`;
+      foliageMesh.name = `${prefix}-tree-foliage`;
+
+      treePositions.forEach((tree, idx) => {
+        dummy.position.set(tree.x, 2.1 * tree.scale, tree.z);
+        dummy.scale.set(tree.scale, tree.scale, tree.scale);
+        dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix();
+        trunkMesh.setMatrixAt(idx, dummy.matrix);
+
+        dummy.position.set(tree.x, (4.2 + 3.0) * tree.scale, tree.z);
+        dummy.updateMatrix();
+        foliageMesh.setMatrixAt(idx, dummy.matrix);
+      });
+
+      trunkMesh.castShadow = true;
+      trunkMesh.receiveShadow = true;
+      foliageMesh.castShadow = true;
+      foliageMesh.receiveShadow = true;
+      this.proceduralGroup.add(trunkMesh);
+      this.proceduralGroup.add(foliageMesh);
+    }
+
+    const mergeAndAdd = (geos, mat, name, receiveShadow = true, castShadow = false) => {
+      if (!geos || geos.length === 0) return;
+      const merged = BufferGeometryUtils.mergeGeometries(geos, false);
+      if (merged) {
+        const mesh = new THREE.Mesh(merged, mat);
+        mesh.name = name;
+        mesh.receiveShadow = receiveShadow;
+        mesh.castShadow = castShadow;
+        this.proceduralGroup.add(mesh);
+      }
+    };
+
+    mergeAndAdd(roadGeos, roadMat, `${prefix}-roads`, true, false);
+    mergeAndAdd(sidewalkGeos, sidewalkMat, `${prefix}-sidewalks`, true, false);
+    mergeAndAdd(waterGeos, waterMat, `${prefix}-waterways`, false, false);
+    mergeAndAdd(waterBodyGeos, waterMat, `${prefix}-water-bodies`, false, false);
+    mergeAndAdd(bridgeGeos, bridgeMat, `${prefix}-bridges`, true, true);
+    mergeAndAdd(lampPoleGeos, lampPoleMat, `${prefix}-pju-poles`, true, false);
+    mergeAndAdd(lampBulbGeos, this.pjuBulbMat, `${prefix}-pju-bulbs`, false, false);
+
+    this[statsProp] = {
+      roads: dataset.roads.length,
+      renderedRoads: renderedRoads.length,
+      roadPoints: dataset.roads.reduce((sum, road) => sum + road.points.length, 0),
+      waterways: dataset.waterways.length,
+      waterPoints: dataset.waterways.reduce((sum, waterway) => sum + waterway.points.length, 0),
+      waterBodies: dataset.waterBodies.length,
+      bridges: crossings.length,
+      lamps: lampCount,
+      trees: treePositions.length,
+      connectors: bridgeConnectors,
+      seamRoads: totalSeamRoads,
+      seamWaterways: totalSeamWaterways,
+      drawCalls: 9
+    };
+  }
+
+  /**
+   * Builder infill padat bersama (ruko koridor + gudang ringan + fullBoxScan
+   * 3x3 rumah kampung beratap pelana + jendela malam) dalam 6 draw call per band.
+   */
+  buildVoidDenseInfill(cfg) {
+    const {
+      prefix,
+      dataset,
+      clipBox,
+      anchorSites = [],
+      legacyRects = [],
+      landmarkIds = [],
+      borderBuffers = { left: 12, right: 12, top: 12, bottom: 12 },
+      shophouseRoads = new Set(),
+      warehouseZones = [],
+      statsProp
+    } = cfg;
+
+    const dummy = new THREE.Object3D();
+    const baseBoxGeo = new THREE.BoxGeometry(1, 1, 1);
+
+    const roofGeo = new THREE.BufferGeometry();
+    roofGeo.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute([
+        -0.5, 0, -0.5, 0.5, 0, -0.5, -0.5, 0, 0.5, 0.5, 0, 0.5,
+        0, 1, -0.5, 0, 1, 0.5
+      ], 3)
+    );
+    roofGeo.setIndex([
+      0, 2, 5, 0, 5, 4,
+      1, 4, 5, 1, 5, 3,
+      0, 4, 1,
+      2, 3, 5,
+      0, 1, 3, 0, 3, 2
+    ]);
+    roofGeo.computeVertexNormals();
+
+    const roadSegments = [];
+    dataset.roads.forEach((road) => {
+      const rw = this.scaleOsmRoadWidth(road);
+      const halfWidth = rw * 0.5 + (rw >= 12.0 ? 2.4 : 0.4);
+      for (let i = 0; i < road.points.length - 1; i++) {
+        roadSegments.push({
+          ax: road.points[i][0],
+          az: road.points[i][1],
+          bx: road.points[i + 1][0],
+          bz: road.points[i + 1][1],
+          halfWidth,
+          way: road
+        });
+      }
+    });
+
+    const waterSegments = [];
+    dataset.waterways.forEach((waterway) => {
+      for (let i = 0; i < waterway.points.length - 1; i++) {
+        waterSegments.push({
+          ax: waterway.points[i][0],
+          az: waterway.points[i][1],
+          bx: waterway.points[i + 1][0],
+          bz: waterway.points[i + 1][1],
+          half: waterway.width * 0.5 + 4
+        });
+      }
+    });
+
+    const distanceToSegment = (x, z, s) => {
+      const dx = s.bx - s.ax;
+      const dz = s.bz - s.az;
+      const len2 = dx * dx + dz * dz;
+      let t = len2 ? ((x - s.ax) * dx + (z - s.az) * dz) / len2 : 0;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(x - (s.ax + t * dx), z - (s.az + t * dz));
+    };
+
+    const isNearWater = (x, z) => {
+      for (const s of waterSegments) {
+        if (distanceToSegment(x, z, s) < s.half + 2) return true;
+      }
+      return false;
+    };
+
+    const isInsideWaterBody = (x, z, margin) => dataset.waterBodies.some((body) => {
+      let inside = false;
+      const points = body.points;
+      for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+        const [xi, zi] = points[i];
+        const [xj, zj] = points[j];
+        const intersects = (zi > z) !== (zj > z) &&
+          x < ((xj - xi) * (z - zi)) / (zj - zi) + xi;
+        if (intersects) inside = !inside;
+      }
+      if (inside) return true;
+      if (margin <= 0) return false;
+      return points.some(([px, pz]) => Math.hypot(px - x, pz - z) <= margin);
+    });
+
+    const insideRects = (rects, x, z, margin) => rects.some(
+      ([minX, maxX, minZ, maxZ]) => x > minX - margin && x < maxX + margin &&
+        z > minZ - margin && z < maxZ + margin
+    );
+    const landmarkGuards = landmarkIds
+      .map((id) => JAKARTA_LANDMARKS.find((l) => l.id === id)?.position)
+      .filter(Boolean);
+
+    const isBlocked = (x, z, radius, ignoreRoadNames) => {
+      for (const s of roadSegments) {
+        const pad = ignoreRoadNames && ignoreRoadNames.has(s.way.name)
+          ? s.halfWidth + radius - 1.5
+          : s.halfWidth + radius + 1.0;
+        if (distanceToSegment(x, z, s) < pad) return true;
+      }
+      if (isNearWater(x, z)) return true;
+      if (isInsideWaterBody(x, z, 6 + radius * 0.5)) return true;
+      if (insideRects(anchorSites, x, z, radius * 0.5 + 2)) return true;
+      if (insideRects(legacyRects, x, z, radius * 0.5 + 2)) return true;
+      if (landmarkGuards.some((guard) => Math.hypot(x - guard[0], z - guard[2]) < 30 + radius)) return true;
+      if (x - radius < clipBox.minX + borderBuffers.left) return true;
+      if (x + radius > clipBox.maxX - borderBuffers.right) return true;
+      if (z - radius < clipBox.minZ + borderBuffers.top) return true;
+      if (z + radius > clipBox.maxZ - borderBuffers.bottom) return true;
+      return false;
+    };
+
+    const placed = [];
+    const isRoofOccupied = (x, z, rw, rd, rotY) => {
+      const reach = Math.hypot(rw, rd) * 0.5;
+      for (let i = 0; i < placed.length; i++) {
+        const p = placed[i];
+        if (Math.hypot(p.x - x, p.z - z) >= p.radius + reach) continue;
+        if (roofRectsOverlap(p, { x, z, rw, rd, rotY }, INFILL_ROOF_TOLERANCE)) return true;
+      }
+      return false;
+    };
+    const putRoof = (x, z, rw, rd, rotY = 0) => {
+      placed.push({ x, z, rw, rd, rotY, radius: Math.hypot(rw, rd) * 0.5 });
+    };
+
+    const residentialItems = [];
+    const shophouseItems = [];
+    const roofItems = [];
+    const warehouseItems = [];
+    const warehouseRoofItems = [];
+
+    const residentialColors = [
+      new THREE.Color(0xf8fafc),
+      new THREE.Color(0xe7e5e4),
+      new THREE.Color(0xfef3c7),
+      new THREE.Color(0xbae6fd),
+      new THREE.Color(0xfed7aa),
+      new THREE.Color(0xa7f3d0)
+    ];
+    const shophouseColors = [
+      new THREE.Color(0xfef08a),
+      new THREE.Color(0xe2e8f0),
+      new THREE.Color(0xfdba74),
+      new THREE.Color(0x99f6e4),
+      new THREE.Color(0xfecdd3)
+    ];
+    const roofColors = [
+      new THREE.Color(0x9a3412),
+      new THREE.Color(0x7c2d12),
+      new THREE.Color(0x334155),
+      new THREE.Color(0xb45309)
+    ];
+    const warehouseColors = [
+      new THREE.Color(0xcbd5e1),
+      new THREE.Color(0x94a3b8),
+      new THREE.Color(0xbfdbfe)
+    ];
+    const warehouseRoofColors = [
+      new THREE.Color(0x475569),
+      new THREE.Color(0x1e3a8a),
+      new THREE.Color(0x64748b)
+    ];
+
+    const pointKey = (point) => `${point[0].toFixed(1)}:${point[1].toFixed(1)}`;
+    const buildRoadChains = (ways) => {
+      const remaining = ways.map((way) => ({
+        points: way.points,
+        startKey: pointKey(way.points[0]),
+        endKey: pointKey(way.points[way.points.length - 1])
+      }));
+      const chains = [];
+      while (remaining.length > 0) {
+        const seed = remaining.shift();
+        const chain = seed.points.slice();
+        let extended = true;
+        while (extended) {
+          extended = false;
+          const tailKey = pointKey(chain[chain.length - 1]);
+          const tailIdx = remaining.findIndex((w) => w.startKey === tailKey || w.endKey === tailKey);
+          if (tailIdx >= 0) {
+            const match = remaining.splice(tailIdx, 1)[0];
+            const append = match.startKey === tailKey ? match.points.slice(1) : match.points.slice(0, -1).reverse();
+            chain.push(...append);
+            extended = true;
+          }
+          const headKey = pointKey(chain[0]);
+          const headIdx = remaining.findIndex((w) => w.endKey === headKey || w.startKey === headKey);
+          if (headIdx >= 0) {
+            const match = remaining.splice(headIdx, 1)[0];
+            const prepend = match.endKey === headKey ? match.points.slice(0, -1) : match.points.slice(1).reverse();
+            chain.unshift(...prepend);
+            extended = true;
+          }
+        }
+        chains.push({ points: chain });
+      }
+      return chains;
+    };
+
+    const visitChain = (chain, spacing, visit) => {
+      let offset = spacing * 0.5;
+      for (let i = 0; i < chain.length - 1; i++) {
+        const a = chain[i];
+        const b = chain[i + 1];
+        const dx = b[0] - a[0];
+        const dz = b[1] - a[1];
+        const len = Math.hypot(dx, dz);
+        if (len < 0.01) continue;
+        let cursor = offset;
+        while (cursor <= len) {
+          const t = cursor / len;
+          visit(a[0] + dx * t, a[1] + dz * t, Math.atan2(dx, dz));
+          cursor += spacing;
+        }
+        offset = cursor - len;
+      }
+    };
+
+    const shophouseWaysByName = new Map();
+    dataset.roads.forEach((road) => {
+      if (!shophouseRoads.has(road.name)) return;
+      if (!shophouseWaysByName.has(road.name)) shophouseWaysByName.set(road.name, []);
+      shophouseWaysByName.get(road.name).push(road);
+    });
+
+    const placeShophouseRow = (roadWidth, chain, ignoreRoadNames) => {
+      visitChain(chain, 5.2, (bx, bz, angle) => {
+        const nx = Math.cos(angle);
+        const nz = -Math.sin(angle);
+        [-1, 1].forEach((side) => {
+          const hash = Math.abs(Math.sin(bx * 8.13 + bz * 4.71 + side * 3.7));
+          const w = 6.8 + (1 - hash) * 1.8;
+          const d = 4.8 + hash * 1.2;
+          const h = 8.5 + hash * 4.2;
+          const roadPad = 1.6;
+          const px = bx + nx * (roadWidth * 0.5 + d * 0.5 + roadPad) * side;
+          const pz = bz + nz * (roadWidth * 0.5 + d * 0.5 + roadPad) * side;
+          const radius = Math.max(w, d) * 0.5;
+          const roofW = w + INFILL_ROOF_EAVE * 2;
+          if (isBlocked(px, pz, radius, ignoreRoadNames) || isRoofOccupied(px, pz, roofW, d, angle)) return;
+          putRoof(px, pz, roofW, d, angle);
+          shophouseItems.push({
+            x: px,
+            y: h * 0.5,
+            z: pz,
+            w,
+            h,
+            d,
+            rotY: angle,
+            color: shophouseColors[Math.floor(hash * shophouseColors.length) % shophouseColors.length]
+          });
+          roofItems.push({
+            x: px,
+            y: h,
+            z: pz,
+            w: roofW,
+            h: 1.6 + hash * 0.6,
+            d,
+            rotY: angle,
+            color: roofColors[Math.floor(hash * roofColors.length) % roofColors.length]
+          });
+        });
+      });
+    };
+
+    shophouseWaysByName.forEach((ways) => {
+      const roadWidth = Math.max(...ways.map((road) => this.scaleOsmRoadWidth(road)));
+      buildRoadChains(ways).forEach((chain) => placeShophouseRow(roadWidth, chain.points, shophouseRoads));
+    });
+
+    warehouseZones.forEach((zone, zoneIndex) => {
+      const stepX = 14;
+      const stepZ = 14;
+      for (let x = zone.minX; x <= zone.maxX; x += stepX) {
+        for (let z = zone.minZ; z <= zone.maxZ; z += stepZ) {
+          const hash = Math.abs(Math.sin(x * 4.71 + z * 9.13 + zoneIndex));
+          const w = 13 + hash * 4;
+          const d = 15 + (1 - hash) * 4;
+          const h = 7.5 + hash * 3.5;
+          const radius = Math.max(w, d) * 0.5;
+          const px = x + (hash - 0.5) * 1.5;
+          const pz = z + (((hash * 5.7) % 1) - 0.5) * 1.5;
+          const roofW = w + 1.4;
+          const roofD = d + 1.4;
+          if (isBlocked(px, pz, radius) || isRoofOccupied(px, pz, roofW, roofD, 0)) continue;
+          putRoof(px, pz, roofW, roofD);
+          warehouseItems.push({
+            x: px,
+            y: h * 0.5,
+            z: pz,
+            w,
+            h,
+            d,
+            color: warehouseColors[Math.floor(hash * warehouseColors.length) % warehouseColors.length]
+          });
+          warehouseRoofItems.push({
+            x: px,
+            y: h,
+            z: pz,
+            w: roofW,
+            h: 1.6 + hash * 1.2,
+            d: roofD,
+            color: warehouseRoofColors[Math.floor(hash * warehouseRoofColors.length) % warehouseRoofColors.length]
+          });
+        }
+      }
+    });
+
+    const residentialStep = 13;
+    const subOffsets = [
+      [-3.8, -3.8], [0, -3.8], [3.8, -3.8],
+      [-3.8, 0], [0, 0], [3.8, 0],
+      [-3.8, 3.8], [0, 3.8], [3.8, 3.8]
+    ];
+    for (let x = clipBox.minX + 6; x <= clipBox.maxX - 6; x += residentialStep) {
+      for (let z = clipBox.minZ + 6; z <= clipBox.maxZ - 6; z += residentialStep) {
+        for (let s = 0; s < subOffsets.length; s++) {
+          const [ox, oz] = subOffsets[s];
+          const hash = Math.abs(Math.sin((x + ox) * 12.9898 + (z + oz) * 78.233 + s * 3.7));
+          const w = 4.4 + hash * 1.6;
+          const d = 4.8 + (1 - hash) * 1.6;
+          const h = 4.8 + hash * 2.4;
+          const radius = Math.max(w, d) * 0.5;
+          const px = x + ox + (hash - 0.5) * 0.5;
+          const pz = z + oz + (((hash * 7.31) % 1) - 0.5) * 0.5;
+          const roofW = w + INFILL_ROOF_EAVE * 2;
+          const roofD = d + INFILL_ROOF_EAVE * 2;
+          if (isBlocked(px, pz, radius) || isRoofOccupied(px, pz, roofW, roofD, 0)) continue;
+          putRoof(px, pz, roofW, roofD);
+          residentialItems.push({
+            x: px,
+            y: h * 0.5,
+            z: pz,
+            w,
+            h,
+            d,
+            color: residentialColors[Math.floor(hash * residentialColors.length) % residentialColors.length]
+          });
+          roofItems.push({
+            x: px,
+            y: h,
+            z: pz,
+            w: roofW,
+            h: 1.4 + hash * 0.7,
+            d: roofD,
+            color: roofColors[Math.floor(hash * roofColors.length) % roofColors.length]
+          });
+        }
+      }
+    }
+
+    const addInstanced = (geo, mat, items, name) => {
+      if (items.length === 0) return;
+      const mesh = new THREE.InstancedMesh(geo, mat, items.length);
+      mesh.name = name;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      items.forEach((item, idx) => {
+        dummy.position.set(item.x, item.y, item.z);
+        dummy.scale.set(item.w, item.h, item.d);
+        dummy.rotation.set(0, item.rotY || 0, 0);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(idx, dummy.matrix);
+        mesh.setColorAt(idx, item.color);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      this.proceduralGroup.add(mesh);
+    };
+
+    addInstanced(baseBoxGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78 }), residentialItems, `${prefix}-infill-houses`);
+    addInstanced(baseBoxGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, metalness: 0.15 }), shophouseItems, `${prefix}-infill-shophouses`);
+    addInstanced(roofGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 }), roofItems, `${prefix}-infill-house-roofs`);
+    addInstanced(baseBoxGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65, metalness: 0.25 }), warehouseItems, `${prefix}-infill-warehouses`);
+    addInstanced(roofGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65, metalness: 0.25 }), warehouseRoofItems, `${prefix}-infill-warehouse-roofs`);
+
+    const nightWindows = this.addInfillNightWindows([...residentialItems, ...shophouseItems], `${prefix}-night-windows`);
+
+    this[statsProp] = {
+      houses: residentialItems.length,
+      shophouses: shophouseItems.length,
+      warehouses: warehouseItems.length,
+      corridors: shophouseRoads.size,
+      nightWindows,
+      drawCalls: 6
+    };
+  }
+
+  buildVoidPFabric() {
+    this.buildVoidOsmFabric({
+      prefix: 'voidp',
+      dataset: VOID_P_OSM,
+      anchorSites: VOID_P_ANCHOR_SITES,
+      excludeToll: false,
+      roadSeams: [
+        { a: VOID_P_OSM.seamCore.roads, b: VOID_P_OSM.roads, seam: SEAM_P_CORE },
+        { a: VOID_N_OSM.roads, b: VOID_P_OSM.roads, seam: SEAM_P_N },
+        { a: VOID_P_OSM.roads, b: VOID_I_OSM.roads, seam: SEAM_PI },
+        { a: VOID_P_OSM.roads, b: VOID_H_OSM.roads, seam: SEAM_PH },
+        { a: VOID_P_OSM.roads, b: VOID_Q_OSM.roads, seam: SEAM_PQ }
+      ],
+      waterSeams: [
+        { a: VOID_P_OSM.seamCore.waterways, b: VOID_P_OSM.waterways, seam: SEAM_P_CORE },
+        { a: VOID_N_OSM.waterways, b: VOID_P_OSM.waterways, seam: SEAM_P_N },
+        { a: VOID_P_OSM.waterways, b: VOID_I_OSM.waterways, seam: SEAM_PI },
+        { a: VOID_P_OSM.waterways, b: VOID_H_OSM.waterways, seam: SEAM_PH },
+        { a: VOID_P_OSM.waterways, b: VOID_Q_OSM.waterways, seam: SEAM_PQ }
+      ],
+      lampRoads: [
+        'Jalan Kemang Raya',
+        'Jalan Pangeran Antasari',
+        'Jalan Prapanca Raya',
+        'Jalan Buncit Raya',
+        'Jalan Mampang Prapatan Raya',
+        'Jalan Kapten Tendean',
+        'Jalan Robert Wolter Monginsidi',
+        'Jalan Profesor Dokter Supomo SH',
+        'Jalan TMP Kalibata'
+      ],
+      treeRoadNames: ['Jalan Kemang Raya', 'Jalan Prapanca Raya', 'Jalan Kapten Tendean'],
+      treeWaterRegex: /Krukut|Mampang|Cideng/,
+      statsProp: 'voidPOsmStats'
+    });
+  }
+
+  buildVoidPInfill() {
+    this.buildVoidDenseInfill({
+      prefix: 'voidp',
+      dataset: VOID_P_OSM,
+      clipBox: VOID_P_CLIP_BOX,
+      anchorSites: VOID_P_ANCHOR_SITES,
+      legacyRects: VOID_P_LEGACY_RECTS,
+      landmarkIds: ['kemang-village-lifestyle'],
+      borderBuffers: { left: 12, right: 12, top: 12, bottom: 12 },
+      shophouseRoads: new Set([
+        'Jalan Kemang Raya',
+        'Jalan Pangeran Antasari',
+        'Jalan Prapanca Raya',
+        'Jalan Buncit Raya',
+        'Jalan Mampang Prapatan Raya',
+        'Jalan Kapten Tendean',
+        'Jalan Robert Wolter Monginsidi',
+        'Jalan Profesor Dokter Supomo SH',
+        'Jalan TMP Kalibata',
+        'Jalan Letnan Jenderal MT Haryono'
+      ]),
+      warehouseZones: [
+        { minX: 160, maxX: 250, minZ: 880, maxZ: 980 },
+        { minX: 240, maxX: 330, minZ: 680, maxZ: 760 }
+      ],
+      statsProp: 'voidPInfillStats'
+    });
+  }
+
+  buildVoidQFabric() {
+    this.buildVoidOsmFabric({
+      prefix: 'voidq',
+      dataset: VOID_Q_OSM,
+      anchorSites: VOID_Q_ANCHOR_SITES,
+      excludeToll: true,
+      roadSeams: [
+        { a: VOID_N_OSM.roads, b: VOID_Q_OSM.roads, seam: SEAM_QN },
+        { a: VOID_H_OSM.roads, b: VOID_Q_OSM.roads, seam: SEAM_QH },
+        { a: VOID_Q_OSM.roads, b: VOID_G_OSM.roads, seam: SEAM_QG },
+        { a: VOID_Q_OSM.roads, b: VOID_L_OSM.roads, seam: SEAM_QL },
+        { a: VOID_Q_OSM.roads, b: VOID_M_OSM.roads, seam: SEAM_QM }
+      ],
+      waterSeams: [
+        { a: VOID_N_OSM.waterways, b: VOID_Q_OSM.waterways, seam: SEAM_QN },
+        { a: VOID_H_OSM.waterways, b: VOID_Q_OSM.waterways, seam: SEAM_QH },
+        { a: VOID_Q_OSM.waterways, b: VOID_G_OSM.waterways, seam: SEAM_QG },
+        { a: VOID_Q_OSM.waterways, b: VOID_L_OSM.waterways, seam: SEAM_QL },
+        { a: VOID_Q_OSM.waterways, b: VOID_M_OSM.waterways, seam: SEAM_QM }
+      ],
+      lampRoads: [
+        'Jalan Raya Bogor',
+        'Jalan Mayor Jenderal Sutoyo',
+        'Jalan D. I. Panjaitan',
+        'Jalan Otto Iskandar Dinata',
+        'Jalan Dewi Sartika',
+        'Jalan Pondok Gede',
+        'Jalan TMP Kalibata',
+        'Jalan Letnan Jenderal MT Haryono',
+        'Jalan Rawa Jati Timur'
+      ],
+      treeRoadNames: ['Jalan Raya Bogor', 'Jalan Dewi Sartika', 'Jalan TMP Kalibata'],
+      treeWaterRegex: /Liwung|Ciliwung|Pinang|Cipinang|Malang/,
+      statsProp: 'voidQOsmStats'
+    });
+  }
+
+  buildVoidQInfill() {
+    this.buildVoidDenseInfill({
+      prefix: 'voidq',
+      dataset: VOID_Q_OSM,
+      clipBox: VOID_Q_CLIP_BOX,
+      anchorSites: VOID_Q_ANCHOR_SITES,
+      legacyRects: VOID_Q_LEGACY_RECTS,
+      landmarkIds: ['simpang-susun-cawang', 'bandara-halim-perdanakusuma', 'terminal-pinang-ranti'],
+      borderBuffers: { left: 12, right: 12, top: 12, bottom: 12 },
+      shophouseRoads: new Set([
+        'Jalan Raya Bogor',
+        'Jalan Mayor Jenderal Sutoyo',
+        'Jalan D. I. Panjaitan',
+        'Jalan Otto Iskandar Dinata',
+        'Jalan Dewi Sartika',
+        'Jalan Pondok Gede',
+        'Jalan TMP Kalibata',
+        'Jalan Letnan Jenderal MT Haryono',
+        'Jalan Rawa Jati Timur',
+        "Jalan Haji Bokir Bin Dji'un"
+      ]),
+      warehouseZones: [
+        { minX: 520, maxX: 660, minZ: 1080, maxZ: 1220 },
+        { minX: 660, maxX: 780, minZ: 780, maxZ: 880 }
+      ],
+      statsProp: 'voidQInfillStats'
+    });
   }
 
   buildVoidNInfill() {

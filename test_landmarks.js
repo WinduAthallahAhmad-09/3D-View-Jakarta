@@ -2901,8 +2901,8 @@ assert.ok(
 );
 assert.strictEqual(
   (citySceneContent.match(/this\.recordMergedPjuLamp\(/g) || []).length,
-  14,
-  'Each merged PJU builder (Void B/C/D/E/F/G/H/I/J/K/L/M/N/O) must record its lamp heads exactly once'
+  15,
+  'Each merged PJU builder (Void B-O plus shared buildVoidOsmFabric) must record its lamp heads once'
 );
 const mergedLampHelperStart = citySceneContent.indexOf('recordMergedPjuLamp(x, z, angle, side) {');
 assert.ok(mergedLampHelperStart > 0, 'CityScene.js missing the recordMergedPjuLamp helper');
@@ -9113,8 +9113,8 @@ assert.ok(
 );
 assert.strictEqual(
   (citySceneContent.match(/this\.addBridgeDeck\(bridgeGeos, roadGeos, bridge\);/g) || []).length,
-  14,
-  'All fourteen Void B-O bridge builders must call the shared deck helper'
+  15,
+  'All fourteen Void B-O builders plus shared buildVoidOsmFabric helper must call addBridgeDeck'
 );
 const p7BridgeBuilders = [
   'buildVoidBDaanMogot() {',
@@ -10054,7 +10054,38 @@ assert.ok(proceduralBuilderSource.includes('createPitchedRoofGeometry'), 'Proced
 assert.ok(proceduralBuilderSource.includes('createArchRoofGeometry'), 'ProceduralBuilder missing createArchRoofGeometry');
 assert.ok(proceduralBuilderSource.includes('disposeHierarchy'), 'ProceduralBuilder missing disposeHierarchy');
 
-console.log(`✅ All 143 landmarks, Quick Wins, Jakarta Timur, Void A, Tahap 1-4 Void B, Tahap 1-4 Void C, Void D Tahap 1-4, Void E Tahap 1-4, F4 Tahap 1-3, Material Malam Void C/D/E, Label Transit Void C/D, Atap Infill Void B/C/D/E, Peron KBN Cakung, Malam Mall Kelapa Gading, PJU Malam Distrik, Material Malam Badan Air, PJU Gabungan Void B/C/D/E, Void F Tahap 1, Void F Tahap 2, Void F Tahap 3, Void F Tahap 4, Viaduk LRT Cibubur, Void G Tahap 1, Void G Tahap 2, Void G Tahap 3, Void G Tahap 4, Visual P1, Visual P2, Retrofit Infill Jakarta Timur, Sambungan Air KBT-Void E, Kamera DPR/MPR, Void H Tahap 1, Void H Tahap 2, Void H Tahap 3, Void H Tahap 4, Void I Tahap 1, Void I Tahap 2, Void I Tahap 3, Void I Tahap 4, Void I Tahap 5, Void I Tahap 6, Void I Tahap 7, Void I Tahap 8, Void I Tahap 9, Void I Tahap 10, Void I Tahap 11, Void J Tahap 1, Void J Tahap 2, Void J Tahap 3, Void J Tahap 4, P2 Visual Void J, Void J Tahap 5, Void K Tahap 1, Void K Tahap 2, Void K Tahap 3, Void K Tahap 4, Jahitan S1-S3, Void L Tahap 1, Void L Tahap 2, Void L Tahap 3, Void L Tahap 4, Void M Tahap 1, Void M Tahap 2, Void M Tahap 3, Void M Tahap 4, P5 Kosmetik Kanopi Halte, P6 Fakta Anchor Inti, P7 Kosmetik Dek Jembatan, P8 Kosmetik Kanopi Stasiun-Terminal + P9 Jahitan Jalan Selaras + Void N Tahap 1 + Void N Tahap 2 + Void O Tahap 1 + Void O Tahap 2 + ProceduralBuilder Module COMPLETED SUCCESSFULLY! (${assertionCount} assertions)`);
+// Check 119: Void P — Fabric Extension P (Kemang-Mampang-Pancoran-Kalibata)
+const voidPDatasetFile = new URL('./src/data/void_p_osm.js', import.meta.url);
+assert.ok(fs.existsSync(voidPDatasetFile), 'Void P OSM dataset src/data/void_p_osm.js is missing');
+const { VOID_P_OSM } = await import('./src/data/void_p_osm.js');
+assert.ok(VOID_P_OSM.meta.source.includes('OpenStreetMap'), 'Void P dataset missing OSM attribution');
+assert.deepStrictEqual(
+  VOID_P_OSM.meta.clipBox,
+  { minX: -240, maxX: 380, minZ: 560, maxZ: 1120 },
+  'Void P clipBox mismatch'
+);
+assert.ok(VOID_P_OSM.roads.length >= 500, 'Void P must include extracted OSM streets');
+assert.ok(VOID_P_OSM.seamCore && VOID_P_OSM.seamCore.roads.length >= 1, 'Void P missing seamCore');
+assert.ok(citySceneContent.includes('this.buildVoidPFabric()'), 'CityScene missing buildVoidPFabric call');
+assert.ok(citySceneContent.includes('this.buildVoidPInfill()'), 'CityScene missing buildVoidPInfill call');
+assert.ok(citySceneContent.includes("const SEAM_PQ = { axis: 'x', value: 380, min: 560, max: 1120 };"), 'CityScene missing SEAM_PQ');
+
+// Check 120: Void Q — Fabric Extension Q (Cawang-Halim-Cililitan-Kramat Jati)
+const voidQDatasetFile = new URL('./src/data/void_q_osm.js', import.meta.url);
+assert.ok(fs.existsSync(voidQDatasetFile), 'Void Q OSM dataset src/data/void_q_osm.js is missing');
+const { VOID_Q_OSM } = await import('./src/data/void_q_osm.js');
+assert.ok(VOID_Q_OSM.meta.source.includes('OpenStreetMap'), 'Void Q dataset missing OSM attribution');
+assert.deepStrictEqual(
+  VOID_Q_OSM.meta.clipBox,
+  { minX: 380, maxX: 960, minZ: 560, maxZ: 1375 },
+  'Void Q clipBox mismatch'
+);
+assert.ok(VOID_Q_OSM.roads.length >= 700, 'Void Q must include extracted OSM streets');
+assert.ok(citySceneContent.includes('this.buildVoidQFabric()'), 'CityScene missing buildVoidQFabric call');
+assert.ok(citySceneContent.includes('this.buildVoidQInfill()'), 'CityScene missing buildVoidQInfill call');
+assert.ok(citySceneContent.includes("const SEAM_QG = { axis: 'z', value: 1375, min: 380, max: 960 };"), 'CityScene missing SEAM_QG');
+
+console.log(`✅ All 143 landmarks, Quick Wins, Jakarta Timur, Void A, Tahap 1-4 Void B, Tahap 1-4 Void C, Void D Tahap 1-4, Void E Tahap 1-4, F4 Tahap 1-3, Material Malam Void C/D/E, Label Transit Void C/D, Atap Infill Void B/C/D/E, Peron KBN Cakung, Malam Mall Kelapa Gading, PJU Malam Distrik, Material Malam Badan Air, PJU Gabungan Void B/C/D/E, Void F Tahap 1, Void F Tahap 2, Void F Tahap 3, Void F Tahap 4, Viaduk LRT Cibubur, Void G Tahap 1, Void G Tahap 2, Void G Tahap 3, Void G Tahap 4, Visual P1, Visual P2, Retrofit Infill Jakarta Timur, Sambungan Air KBT-Void E, Kamera DPR/MPR, Void H Tahap 1, Void H Tahap 2, Void H Tahap 3, Void H Tahap 4, Void I Tahap 1, Void I Tahap 2, Void I Tahap 3, Void I Tahap 4, Void I Tahap 5, Void I Tahap 6, Void I Tahap 7, Void I Tahap 8, Void I Tahap 9, Void I Tahap 10, Void I Tahap 11, Void J Tahap 1, Void J Tahap 2, Void J Tahap 3, Void J Tahap 4, P2 Visual Void J, Void J Tahap 5, Void K Tahap 1, Void K Tahap 2, Void K Tahap 3, Void K Tahap 4, Jahitan S1-S3, Void L Tahap 1, Void L Tahap 2, Void L Tahap 3, Void L Tahap 4, Void M Tahap 1, Void M Tahap 2, Void M Tahap 3, Void M Tahap 4, P5 Kosmetik Kanopi Halte, P6 Fakta Anchor Inti, P7 Kosmetik Dek Jembatan, P8 Kosmetik Kanopi Stasiun-Terminal + P9 Jahitan Jalan Selaras + Void N Tahap 1 + Void N Tahap 2 + Void O Tahap 1 + Void O Tahap 2 + Void P + Void Q + ProceduralBuilder Module COMPLETED SUCCESSFULLY! (${assertionCount} assertions)`);
 
 
 
