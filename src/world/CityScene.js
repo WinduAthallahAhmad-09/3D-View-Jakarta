@@ -19,6 +19,9 @@ import { VOID_N_OSM } from '../data/void_n_osm.js';
 import { VOID_O_OSM } from '../data/void_o_osm.js';
 import { VOID_P_OSM } from '../data/void_p_osm.js';
 import { VOID_Q_OSM } from '../data/void_q_osm.js';
+import { VOID_R_OSM } from '../data/void_r_osm.js';
+import { VOID_S_OSM } from '../data/void_s_osm.js';
+import { VOID_T_OSM } from '../data/void_t_osm.js';
 
 const VOID_C_CONNECTOR_PATHS = [
   [[-1043.2, -422.7], [-1030, -414.5], [-1000, -412.5], [-975, -412.5], [-955, -413.5]],
@@ -586,6 +589,56 @@ const SEAM_QG = { axis: 'z', value: 1375, min: 380, max: 960 };
 const SEAM_QL = { axis: 'x', value: 960, min: 560, max: 960 };
 const SEAM_QM = { axis: 'x', value: 960, min: 960, max: 1375 };
 
+const VOID_R_CLIP_BOX = { minX: -860, maxX: 317, minZ: -1050, maxZ: -493 };
+const VOID_R_CLIP_BOXES = [
+  { minX: -860, maxX: -360, minZ: -740, maxZ: -560 },
+  { minX: -650, maxX: -360, minZ: -560, maxZ: -493 },
+  { minX: -360, maxX: 60, minZ: -1050, maxZ: -493 },
+  { minX: 60, maxX: 317, minZ: -615, maxZ: -493 }
+];
+const VOID_R_ANCHOR_SITES = [
+  [-160, -80, -720, -640],   // Glodok Chinatown
+  [-190, -116, -900, -828],  // Jembatan Kota Intan
+  [-255, -155, -1020, -920], // Pelabuhan Sunda Kelapa
+  [232, 302, -552, -493],    // Menara ATC Kemayoran
+  [-360, -290, -1050, -980]  // Tepian timur Waduk Pluit
+];
+const VOID_R_LEGACY_RECTS = [
+  [-205, -50, -755, -605],   // Ruko Peranakan Glodok & Petak Sembilan
+  [-290, -240, -1050, -935]  // Townhouse Penjaringan-Pluit timur legacy
+];
+const SEAM_R_CORE = { axis: 'z', value: -493, min: -650, max: 317 };
+const SEAM_R_D_VERT = { axis: 'x', value: -360, min: -1050, max: -740 };
+const SEAM_R_D_HORIZ = { axis: 'z', value: -740, min: -860, max: -360 };
+const SEAM_R_J_VERT = { axis: 'x', value: 60, min: -1050, max: -615 };
+const SEAM_R_J_HORIZ = { axis: 'z', value: -615, min: 60, max: 317 };
+const SEAM_R_N = { axis: 'x', value: 317, min: -615, max: -493 };
+const SEAM_R_T = { axis: 'z', value: -560, min: -860, max: -650 };
+
+const VOID_S_CLIP_BOX = { minX: 960, maxX: 1330, minZ: -615, maxZ: -150 };
+const VOID_S_ANCHOR_SITES = [
+  [1135, 1265, -595, -468]   // Mall Kelapa Gading & La Piazza
+];
+const SEAM_S_N = { axis: 'x', value: 960, min: -615, max: -150 };
+const SEAM_S_J = { axis: 'z', value: -615, min: 960, max: 1330 };
+const SEAM_S_F = { axis: 'z', value: -150, min: 960, max: 1330 };
+const SEAM_S_E = { axis: 'x', value: 1330, min: -615, max: -470 };
+const SEAM_S_K = { axis: 'x', value: 1330, min: -470, max: -150 };
+
+const VOID_T_CLIP_BOX = { minX: -860, maxX: -650, minZ: -560, maxZ: 535 };
+const VOID_T_ANCHOR_SITES = [
+  [-810, -740, -295, -225],  // RS Graha Kedoya
+  [-825, -755, -130, -60],   // Wang Residence Kedoya
+  [-745, -675, -245, -175],  // IPEKA Greenville
+  [-715, -645, -195, -125],  // Sentra Kuliner Greenville
+  [-820, -750, -5, 65],      // MNC Studios & Museum MACAN
+  [-810, -740, 175, 245]     // Sentra Pos Pengumben
+];
+const SEAM_T_CORE = { axis: 'x', value: -650, min: -493, max: 535 };
+const SEAM_T_C = { axis: 'x', value: -860, min: -560, max: 535 };
+const SEAM_T_R = { axis: 'z', value: -560, min: -860, max: -650 };
+const SEAM_T_I = { axis: 'z', value: 535, min: -860, max: -650 };
+
 // Jahit ujung utara rel Senen-Kemayoran bangun-tangan (255, -670) ke ujung
 // selatan dataset KRL Tanjung Priuk-Kemayoran (222,6, -615,2).
 const VOID_J_RAIL_CONNECTOR = [
@@ -773,6 +826,12 @@ export class CityScene {
     this.buildVoidPInfill();
     this.buildVoidQFabric();
     this.buildVoidQInfill();
+    this.buildVoidRFabric();
+    this.buildVoidRInfill();
+    this.buildVoidSFabric();
+    this.buildVoidSInfill();
+    this.buildVoidTFabric();
+    this.buildVoidTInfill();
     this.buildVoidBInfillAndIndustry();
     this.buildVoidBTransit();
     this.buildEastJakartaInfrastructure();
@@ -3283,19 +3342,14 @@ export class CityScene {
     // =========================================================================
     // 3. JARINGAN JALAN ARTERI UTAMA PESISIR (GROUND LEVEL)
     // =========================================================================
-    // Jl. RE Martadinata & Jl. Lodan Raya (Poros Arteri Pesisir)
-    addRoad(-380, -920, -150, -920, 18, false);
-    addRoad(-150, -920, 150, -925, 20, false);
-    addRoad(150, -925, 530, -935, 22, true, 2.5); // Depan JIS & Ancol
-    addRoad(530, -935, 830, -1160, 22, true, 2.5); // Menuju Tanjung Priok
+    // Jl. RE Martadinata & Jl. Lodan Raya (segmen Pluit-Ancol Barat ditangani Void D & Void R OSM)
+    addRoad(60.0, -923.0, 530.0, -935.0, 22, true, 2.5); // Depan JIS & Ancol
+    addRoad(530.0, -935.0, 830.0, -1160.0, 22, true, 2.5); // Menuju Tanjung Priok
 
-    // Perpanjangan Boulevard Benyamin Sueb (Kemayoran - Ancol / Laut)
-    addRoad(267.2, -517.0, 267.2, -925.0, 24, true, 3.5);
+    // Perpanjangan Boulevard Benyamin Sueb (Kemayoran - Ancol / Laut; pangkal selatan ditangani Void R OSM)
+    addRoad(267.2, -615.0, 267.2, -925.0, 24, true, 3.5);
 
-    // Jl. Boulevard Raya Kelapa Gading (Poros Megapolitan Timur Laut)
-    addRoad(1198.0, -220.0, 1198.0, -820.0, 24, true, 4.0);
-    // Jl. Boulevard Barat Raya (Simpang MKG)
-    addRoad(950.0, -531.0, 1350.0, -531.0, 20, true, 3.0);
+    // Jl. Boulevard Raya Kelapa Gading & Jl. Boulevard Barat Raya (permukaan ditangani Void J & Void S OSM)
 
     // Jaringan Jalan Danau Sunter (Sunter Barat, Utara & Selatan)
     addRoad(550.0, -640.0, 550.0, -900.0, 16, false); // Danau Sunter Barat
@@ -3554,22 +3608,14 @@ export class CityScene {
     // =========================================================================
     // 4. POROS ARTERI UTAMA JAKARTA BARAT
     // =========================================================================
-    // A. Jl. Daan Mogot (mulai batas barat Core OSM di X=-650 -> Pesing -> Cengkareng; Grogol ditangani Core OSM)
-    addRoad(-650, -420, -880, -435, 24, true, 3.5); // Pesing ke Taman Kota
-    addRoad(-880, -435, -1250, -450, 24, true, 3.5); // Taman Kota ke Cengkareng / Daan Mogot Barat
+    // A. Jl. Daan Mogot (segmen Pesing - Kedoya X=-860..-650 ditangani Void T OSM)
+    addRoad(-860, -434, -1250, -450, 24, true, 3.5); // Taman Kota ke Cengkareng / Daan Mogot Barat
 
     // Flyover Pesing (Jembatan Layang Perlintasan Rel Pesing H=5.5m)
     addCurvedRamp(-580, -415, 0.8, -650, -420, 5.5, 11.0);
     addCurvedRamp(-650, -420, 5.5, -720, -425, 0.8, 11.0);
 
-    // B. Koridor Jalan Panjang (Arteri Poros Utara-Selatan Kebon Jeruk)
-    // Menghubungkan Kedoya / Daan Mogot [-775, -420] melewati Kebon Jeruk [-775, 12] ke Permata Hijau [-775, 320]
-    addRoad(-775, -420, -775, -160, 22, true, 3.0); // Kedoya ke Kebon Jeruk Utara
-    addRoad(-775, -160, -775, 80, 22, true, 3.0);   // Di depan RCTI [-785, 30] & Museum MACAN [-775, 12]
-    addRoad(-775, 80, -775, 320, 22, true, 3.0);    // Kebon Jeruk Selatan ke Permata Hijau
-
-    // Underpass / Persimpangan Arteri Kebon Jeruk di Bawah Tol Tangerang
-    addRoad(-830, -45, -720, -45, 18, false); // Jl. Perjuangan & Akses Tol Kebon Jeruk
+    // B. Koridor Jalan Panjang (Arteri Poros Utara-Selatan Kebon Jeruk; permukaan & Jl. Perjuangan ditangani Void T OSM)
 
     // C. Jl. Puri Indah Raya & Boulevard Kembangan (Ring Sentra Primer Barat)
     addRoad(-1040, -85, -1185, -75, 22, true, 3.0);   // Akses Interchange Kembangan ke Lippo Mall Puri
@@ -3579,33 +3625,21 @@ export class CityScene {
     addRoad(-1010, -80, -1040, -85, 22, true, 3.0);   // Jl. Puri Agung ke Walikota Jakbar
     addRoad(-1040, -85, -1040, -30, 20, false);        // Akses Gerbang Kantor Walikota Jakarta Barat
 
-    // D. Koridor Pecinan Bersejarah Glodok
-    addRoad(-120, -620, -120, -750, 16, false); // Jl. Pancoran (Kawasan Cagar Budaya & Kuliner Pecinan)
-    addRoad(-95, -590, -95, -780, 22, true, 2.5); // Jl. Gajah Mada & Pintu Besar Selatan (Sisi Glodok)
-    addRoad(-160, -660, -80, -660, 16, false); // Jl. Kemenangan / Petak Sembilan
-    addRoad(-120, -640, -320, -640, 18, false); // Jl. Mangga Besar Raya Barat
+    // D. Koridor Pecinan Bersejarah Glodok (permukaan Jl. Pancoran, Gajah Mada, Mangga Besar ditangani Void R OSM)
 
-    // E. Jaringan Jalan Sekunder & Penghubung Void A (segmen di luar batas Core OSM X <= -650)
-    // 1. Jl. Greenville Raya & Jl. Taman Ratu Indah (Batas Core OSM -> Sentra Kuliner -> IPEKA -> Jl. Panjang)
-    addRoad(-650, -173, -680, -170, 16, false); // Masuk barat ke Sentra Kuliner Greenville
-    addRoad(-680, -170, -775, -180, 16, false); // Sentra Kuliner ke Jl. Panjang
-    addRoad(-680, -170, -710, -210, 14, false); // Cabang ke Kampus IPEKA Greenville
-    addRoad(-680, -170, -680, -280, 14, false); // Jl. Taman Ratu Indah ke utara (arah Daan Mogot)
+    // E. Jaringan Jalan Sekunder & Penghubung Void A (segmen X=-860..-650 ditangani Void T OSM)
+    // 1. Jl. Greenville Raya & Jl. Taman Ratu Indah (permukaan ditangani Void T OSM)
 
-    // 2. Jl. Kedoya Raya & Sunrise Garden (RS Graha Kedoya -> Kedoya Baru -> Puri Kencana)
-    addRoad(-775, -260, -860, -240, 16, true, 2.0); // Depan RS Graha Kedoya ke Kali Pesanggrahan
+    // 2. Jl. Kedoya Raya & Sunrise Garden (Kedoya Baru -> Puri Kencana)
     addRoad(-860, -240, -950, -220, 16, true, 2.0); // Sunrise Garden ke Puri Kencana
 
-    // 3. Jl. Pos Pengumben Raya (Poros Arteri 4-Lajur Batas Core -> Kebon Jeruk -> Joglo)
-    addRoad(-650, 210, -775, 210, 20, true, 2.5); // Batas barat Core ke Sentra Pos Pengumben
-    addRoad(-775, 210, -1040, 210, 20, true, 2.5); // Sentra Pos Pengumben ke Joglo / Srengseng
+    // 3. Jl. Pos Pengumben Raya (Kebon Jeruk barat -> Joglo)
+    addRoad(-860, 210, -1040, 210, 20, true, 2.5); // Batas barat Void T ke Joglo / Srengseng
 
     // 4. Jl. Perjuangan & Akses Underpass Tol Kebon Jeruk
-    addRoad(-650, -45, -720, -45, 16, false); // Perpanjangan Jl. Perjuangan timur ke Kemanggisan
-    addRoad(-830, -45, -920, -45, 16, false); // Akses barat gerbang tol Kebon Jeruk ke Kedoya Selatan
+    addRoad(-860, -45, -920, -45, 16, false); // Akses barat gerbang tol Kebon Jeruk ke Kedoya Selatan
 
-    // 5. Jl. Kebon Jeruk Raya / Kemanggisan Ilir (Sukabumi Utara -> Jl. Panjang; bagian timur di Core OSM)
-    addRoad(-650, 40, -775, 50, 15, false); // Sukabumi Utara ke Jl. Panjang / MNC Studios
+    // 5. Jl. Kebon Jeruk Raya / Kemanggisan Ilir (Sukabumi Utara -> Jl. Panjang; ditangani Void T OSM)
 
     // 6. Akses Lingkar Taman Cattleya & Simpang Tomang Barat (permukaan ditangani Core OSM S. Parman)
 
@@ -4147,8 +4181,9 @@ export class CityScene {
       new THREE.Color(0x0f766e)  // Teal accent
     ];
 
-    // Kelapa Gading Boulevard Shophouses (Ruko 3-4 Lantai)
+    // Kelapa Gading Boulevard Shophouses (Ruko 3-4 Lantai; zona selatan z>=-615 ditangani Void S)
     for (let z = -280; z >= -760; z -= 32) {
+      if (z >= -615) continue;
       if (Math.abs(z - (-531)) < 60) continue; // Skip Mall Kelapa Gading zone
       const h1 = 12 + ((Math.abs(z) % 7) * 0.8);
       infillItems.push({ x: 1165, y: h1 * 0.5, z, w: 14, h: h1, d: 18, color: infillColors[Math.abs(z) % infillColors.length] });
@@ -4453,6 +4488,7 @@ export class CityScene {
           if (Math.abs(x - (-840)) < 12) continue; // Kali Pesanggrahan
           if (Math.abs(x - (-680)) < 12 && z > -250 && z < 220) continue; // Kali Sekretaris
           if (Math.abs(x - (-970)) < 16) continue; // Kali Angke
+          if (x > -860 && x < -650 && z > -560 && z < 535) continue; // Ditangani infill padat Void T
           if (this.isNearVoidCRoad(x, z, 16)) continue; // Koridor jalan OSM Void C
 
           const hash = Math.abs(Math.sin(x * 12.9898 + z * 78.233));
@@ -4512,8 +4548,8 @@ export class CityScene {
 
     const commercialItems = [];
 
-    // Koridor Jl. Panjang & Kebon Jeruk Intercon (sekeliling RCTI & Museum MACAN)
-    for (let z = -140; z <= 120; z += 22) {
+    // Koridor Jl. Panjang & Kebon Jeruk Intercon (sekeliling RCTI & Museum MACAN; ditangani Void T infill)
+    if (false) for (let z = -140; z <= 120; z += 22) {
       [-815, -735].forEach((x) => {
         // Hindari menabrak RCTI [-785, 30] dan Museum MACAN [-775, 12]
         if (Math.abs(x - (-785)) < 30 && Math.abs(z - 30) < 32) return;
@@ -4538,6 +4574,7 @@ export class CityScene {
 
     // Koridor Gudang & Niaga Daan Mogot Pesing
     for (let x = -1150; x <= -680; x += 32) {
+      if (x >= -860 && x <= -650) continue; // Ditangani infill Void T
       [-465, -400].forEach((z) => {
         // Lewati simpang flyover pesing
         if (Math.abs(x - (-650)) < 30 && Math.abs(z - (-420)) < 25) return;
@@ -4565,8 +4602,8 @@ export class CityScene {
       });
     }
 
-    // Koridor Ruko Modern Void A (Jl. Panjang & Sentra Pos Pengumben)
-    for (let z = -280; z <= 280; z += 20) {
+    // Koridor Ruko Modern Void A (Jl. Panjang & Sentra Pos Pengumben) - ditangani shophouse koridor Void T
+    if (false) for (let z = -280; z <= 280; z += 20) {
       // Lewati underpass tol dan persimpangan arteri
       if (Math.abs(z - (-45)) < 18) continue;
       if (Math.abs(z - 210) < 16) continue;
@@ -4594,6 +4631,7 @@ export class CityScene {
 
     // Ruko Sepanjang Koridor Jl. Pos Pengumben Raya (Palmerah ke Joglo)
     for (let x = -980; x <= -600; x += 24) {
+      if (x >= -860 && x <= -650) continue; // Ditangani shophouse koridor Void T
       if (Math.abs(x - (-775)) < 26) continue; // Simpang Jl. Panjang
       [195, 225].forEach((z) => {
         // Bendungan Polor (#86) — jaga badan Kali Angke dan tanggul pintu air
@@ -4661,18 +4699,19 @@ export class CityScene {
       treeTransforms.push({ x, z: -418, scale: 1.05, isPalm: false });
     }
 
-    // Pohon Peneduh Void A (Jl. Greenville Raya, Jl. Pos Pengumben & Kali Sekretaris)
+    // Pohon Peneduh Void A (Jl. Greenville Raya, Jl. Pos Pengumben & Kali Sekretaris) - koridor -860..-650 ditangani Void T
     for (let x = -760; x <= -590; x += 18) {
+      if (x >= -860 && x <= -650) continue;
       treeTransforms.push({ x, z: -172, scale: 1.0, isPalm: false });
       treeTransforms.push({ x, z: -188, scale: 1.0, isPalm: false });
     }
     for (let x = -980; x <= -600; x += 22) {
+      if (x >= -860 && x <= -650) continue;
       treeTransforms.push({ x, z: 202, scale: 1.05, isPalm: false });
       treeTransforms.push({ x, z: 218, scale: 1.05, isPalm: false });
     }
     for (let z = -260; z <= 240; z += 24) {
-      treeTransforms.push({ x: -688, z, scale: 1.15, isPalm: false }); // Bantaran Kali Sekretaris
-      treeTransforms.push({ x: -848, z, scale: 1.2, isPalm: false });  // Bantaran Kali Pesanggrahan
+      // Bantaran Kali Sekretaris & Kali Pesanggrahan di -860..-650 ditangani Void T trees
     }
 
     if (treeTransforms.length > 0) {
@@ -10307,6 +10346,7 @@ export class CityScene {
       prefix,
       dataset,
       clipBox,
+      insideFn = null,
       anchorSites = [],
       legacyRects = [],
       landmarkIds = [],
@@ -10420,6 +10460,7 @@ export class CityScene {
       if (x + radius > clipBox.maxX - borderBuffers.right) return true;
       if (z - radius < clipBox.minZ + borderBuffers.top) return true;
       if (z + radius > clipBox.maxZ - borderBuffers.bottom) return true;
+      if (insideFn && !insideFn(x, z, radius)) return true;
       return false;
     };
 
@@ -10829,6 +10870,226 @@ export class CityScene {
         { minX: 660, maxX: 780, minZ: 780, maxZ: 880 }
       ],
       statsProp: 'voidQInfillStats'
+    });
+  }
+
+  buildVoidRFabric() {
+    this.buildVoidOsmFabric({
+      prefix: 'voidr',
+      dataset: VOID_R_OSM,
+      anchorSites: VOID_R_ANCHOR_SITES,
+      excludeToll: true,
+      roadSeams: [
+        { a: VOID_R_OSM.seamCore.roads, b: VOID_R_OSM.roads, seam: SEAM_R_CORE },
+        { a: VOID_D_OSM.roads, b: VOID_R_OSM.roads, seam: SEAM_R_D_VERT },
+        { a: VOID_D_OSM.roads, b: VOID_R_OSM.roads, seam: SEAM_R_D_HORIZ },
+        { a: VOID_R_OSM.roads, b: VOID_J_OSM.roads, seam: SEAM_R_J_VERT },
+        { a: VOID_J_OSM.roads, b: VOID_R_OSM.roads, seam: SEAM_R_J_HORIZ },
+        { a: VOID_R_OSM.roads, b: VOID_N_OSM.roads, seam: SEAM_R_N },
+        { a: VOID_R_OSM.roads, b: VOID_T_OSM.roads, seam: SEAM_R_T }
+      ],
+      waterSeams: [
+        { a: VOID_R_OSM.seamCore.waterways, b: VOID_R_OSM.waterways, seam: SEAM_R_CORE },
+        { a: VOID_D_OSM.waterways, b: VOID_R_OSM.waterways, seam: SEAM_R_D_VERT },
+        { a: VOID_D_OSM.waterways, b: VOID_R_OSM.waterways, seam: SEAM_R_D_HORIZ },
+        { a: VOID_R_OSM.waterways, b: VOID_J_OSM.waterways, seam: SEAM_R_J_VERT },
+        { a: VOID_J_OSM.waterways, b: VOID_R_OSM.waterways, seam: SEAM_R_J_HORIZ },
+        { a: VOID_R_OSM.waterways, b: VOID_N_OSM.waterways, seam: SEAM_R_N },
+        { a: VOID_R_OSM.waterways, b: VOID_T_OSM.waterways, seam: SEAM_R_T }
+      ],
+      lampRoads: [
+        'Jalan Gajah Mada',
+        'Jalan Hayam Wuruk',
+        'Jalan Mangga Dua Raya',
+        'Jalan Gunung Sahari Raya',
+        'Jalan Lodan Raya',
+        'Jalan Gedong Panjang',
+        'Jalan Pangeran Tubagus Angke',
+        'Jalan Profesor Dokter Latumeten',
+        'Jalan Angkasa Raya',
+        'Jalan Industri Raya',
+        'Jalan Pakin',
+        'Jalan Asemka'
+      ],
+      treeRoadNames: ['Jalan Gajah Mada', 'Jalan Hayam Wuruk', 'Jalan Mangga Dua Raya', 'Jalan Gunung Sahari Raya'],
+      treeWaterRegex: /Kali Besar|Molenvliet|Krukut|Ciliwung|Liwung|Kanal|Ancol|Angke/,
+      statsProp: 'voidROsmStats'
+    });
+  }
+
+  buildVoidRInfill() {
+    this.buildVoidDenseInfill({
+      prefix: 'voidr',
+      dataset: VOID_R_OSM,
+      clipBox: VOID_R_CLIP_BOX,
+      insideFn: (x, z, r) => (
+        !(x - r < -348 && z - r < -728) &&
+        !(x + r > 48 && z - r < -603) &&
+        !(x - r < -638 && z + r > -572)
+      ),
+      anchorSites: VOID_R_ANCHOR_SITES,
+      legacyRects: VOID_R_LEGACY_RECTS,
+      landmarkIds: ['glodok-chinatown', 'jembatan-kota-intan', 'sunda-kelapa', 'menara-atc-kemayoran'],
+      borderBuffers: { left: 12, right: 12, top: 12, bottom: 12 },
+      shophouseRoads: new Set([
+        'Jalan Gajah Mada',
+        'Jalan Hayam Wuruk',
+        'Jalan Mangga Dua Raya',
+        'Jalan Gunung Sahari Raya',
+        'Jalan Pangeran Tubagus Angke',
+        'Jalan Gedong Panjang',
+        'Jalan Asemka',
+        'Jalan Kunir',
+        'Jalan Kemukus',
+        'Jalan Industri Raya',
+        'Jalan Angkasa Raya',
+        'Jalan Lodan Raya'
+      ]),
+      warehouseZones: [
+        { minX: -275, maxX: -195, minZ: -950, maxZ: -860 },
+        { minX: -820, maxX: -720, minZ: -710, maxZ: -620 }
+      ],
+      statsProp: 'voidRInfillStats'
+    });
+  }
+
+  buildVoidSFabric() {
+    this.buildVoidOsmFabric({
+      prefix: 'voids',
+      dataset: VOID_S_OSM,
+      anchorSites: VOID_S_ANCHOR_SITES,
+      excludeToll: true,
+      roadSeams: [
+        { a: VOID_N_OSM.roads, b: VOID_S_OSM.roads, seam: SEAM_S_N },
+        { a: VOID_J_OSM.roads, b: VOID_S_OSM.roads, seam: SEAM_S_J },
+        { a: VOID_S_OSM.roads, b: VOID_F_OSM.roads, seam: SEAM_S_F },
+        { a: VOID_S_OSM.roads, b: VOID_E_OSM.roads, seam: SEAM_S_E },
+        { a: VOID_S_OSM.roads, b: VOID_K_OSM.roads, seam: SEAM_S_K }
+      ],
+      waterSeams: [
+        { a: VOID_N_OSM.waterways, b: VOID_S_OSM.waterways, seam: SEAM_S_N },
+        { a: VOID_J_OSM.waterways, b: VOID_S_OSM.waterways, seam: SEAM_S_J },
+        { a: VOID_S_OSM.waterways, b: VOID_F_OSM.waterways, seam: SEAM_S_F },
+        { a: VOID_S_OSM.waterways, b: VOID_E_OSM.waterways, seam: SEAM_S_E },
+        { a: VOID_S_OSM.waterways, b: VOID_K_OSM.waterways, seam: SEAM_S_K }
+      ],
+      lampRoads: [
+        'Jalan Boulevard Raya',
+        'Jalan Bulevar Utara Kelapa Gading',
+        'Jalan Boulevard Barat',
+        'Jalan Boulevard Barat Raya',
+        'Boulevard Timur',
+        'Jalan Perintis Kemerdekaan',
+        'Jalan Arteri Kelapa Gading',
+        'Jalan Raya Kayu Putih',
+        'Jalan Pegangsaan Dua',
+        'Jalan Bukit Gading Raya Boulevard',
+        'Jalan Kelapa Nias'
+      ],
+      treeRoadNames: ['Jalan Boulevard Raya', 'Boulevard Timur', 'Jalan Boulevard Barat Raya', 'Jalan Raya Kayu Putih'],
+      treeWaterRegex: /Sunter|Betik|Kali/,
+      statsProp: 'voidSOsmStats'
+    });
+  }
+
+  buildVoidSInfill() {
+    this.buildVoidDenseInfill({
+      prefix: 'voids',
+      dataset: VOID_S_OSM,
+      clipBox: VOID_S_CLIP_BOX,
+      anchorSites: VOID_S_ANCHOR_SITES,
+      legacyRects: [],
+      landmarkIds: ['mall-kelapa-gading'],
+      borderBuffers: { left: 12, right: 12, top: 12, bottom: 12 },
+      shophouseRoads: new Set([
+        'Jalan Boulevard Raya',
+        'Jalan Bulevar Utara Kelapa Gading',
+        'Jalan Boulevard Barat',
+        'Jalan Boulevard Barat Raya',
+        'Boulevard Timur',
+        'Jalan Perintis Kemerdekaan',
+        'Jalan Arteri Kelapa Gading',
+        'Jalan Raya Kayu Putih',
+        'Jalan Pegangsaan Dua',
+        'Jalan Kelapa Nias',
+        'Jalan Raya Kelapa Nias'
+      ]),
+      warehouseZones: [
+        { minX: 1245, maxX: 1315, minZ: -310, maxZ: -175 }
+      ],
+      statsProp: 'voidSInfillStats'
+    });
+  }
+
+  buildVoidTFabric() {
+    this.buildVoidOsmFabric({
+      prefix: 'voidt',
+      dataset: VOID_T_OSM,
+      anchorSites: VOID_T_ANCHOR_SITES,
+      excludeToll: true,
+      roadSeams: [
+        { a: VOID_T_OSM.seamCore.roads, b: VOID_T_OSM.roads, seam: SEAM_T_CORE },
+        { a: VOID_C_OSM.roads, b: VOID_T_OSM.roads, seam: SEAM_T_C },
+        { a: VOID_R_OSM.roads, b: VOID_T_OSM.roads, seam: SEAM_T_R },
+        { a: VOID_T_OSM.roads, b: VOID_I_OSM.roads, seam: SEAM_T_I }
+      ],
+      waterSeams: [
+        { a: VOID_T_OSM.seamCore.waterways, b: VOID_T_OSM.waterways, seam: SEAM_T_CORE },
+        { a: VOID_C_OSM.waterways, b: VOID_T_OSM.waterways, seam: SEAM_T_C },
+        { a: VOID_R_OSM.waterways, b: VOID_T_OSM.waterways, seam: SEAM_T_R },
+        { a: VOID_T_OSM.waterways, b: VOID_I_OSM.waterways, seam: SEAM_T_I }
+      ],
+      lampRoads: [
+        'Jalan Panjang Raya',
+        'Jalan Panjang',
+        'Jalan Daan Mogot',
+        'Jalan Pos Pengumben',
+        'Jalan Arjuna Selatan',
+        'Jalan Arjuna Utara',
+        'Jalan Kedoya Raya',
+        'Jalan Pejuangan Raya',
+        'Jalan Meruya Ilir',
+        'Jalan Lapangan Bola'
+      ],
+      treeRoadNames: ['Jalan Panjang Raya', 'Jalan Pos Pengumben', 'Jalan Kedoya Raya', 'Jalan Daan Mogot'],
+      treeWaterRegex: /Sekretaris|Pesanggrahan|Angke|Mookervaart/,
+      statsProp: 'voidTOsmStats'
+    });
+  }
+
+  buildVoidTInfill() {
+    this.buildVoidDenseInfill({
+      prefix: 'voidt',
+      dataset: VOID_T_OSM,
+      clipBox: VOID_T_CLIP_BOX,
+      anchorSites: VOID_T_ANCHOR_SITES,
+      legacyRects: [],
+      landmarkIds: [
+        'rs-graha-kedoya',
+        'wang-residence-kedoya',
+        'ipeka-puri-greenville',
+        'sentra-kuliner-greenville',
+        'mnc-studios-kebon-jeruk',
+        'museum-macan',
+        'sentra-pos-pengumben'
+      ],
+      borderBuffers: { left: 12, right: 12, top: 12, bottom: 12 },
+      shophouseRoads: new Set([
+        'Jalan Panjang Raya',
+        'Jalan Panjang',
+        'Jalan Daan Mogot',
+        'Jalan Pos Pengumben',
+        'Jalan Kedoya Raya',
+        'Jalan Pejuangan Raya',
+        'Jalan Arjuna Selatan',
+        'Jalan Arjuna Utara',
+        'Jalan Meruya Ilir',
+        'Jalan Lapangan Bola'
+      ]),
+      warehouseZones: [
+        { minX: -845, maxX: -760, minZ: -520, maxZ: -450 }
+      ],
+      statsProp: 'voidTInfillStats'
     });
   }
 
