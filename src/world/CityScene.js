@@ -22,6 +22,9 @@ import { VOID_Q_OSM } from '../data/void_q_osm.js';
 import { VOID_R_OSM } from '../data/void_r_osm.js';
 import { VOID_S_OSM } from '../data/void_s_osm.js';
 import { VOID_T_OSM } from '../data/void_t_osm.js';
+import { VOID_U_OSM } from '../data/void_u_osm.js';
+import { VOID_V_OSM } from '../data/void_v_osm.js';
+import { JAKARTA_COASTLINE_OSM } from '../data/jakarta_coastline.js';
 
 const VOID_C_CONNECTOR_PATHS = [
   [[-1043.2, -422.7], [-1030, -414.5], [-1000, -412.5], [-975, -412.5], [-955, -413.5]],
@@ -639,6 +642,45 @@ const SEAM_T_C = { axis: 'x', value: -860, min: -560, max: 535 };
 const SEAM_T_R = { axis: 'z', value: -560, min: -860, max: -650 };
 const SEAM_T_I = { axis: 'z', value: 535, min: -860, max: -650 };
 
+const VOID_U_CLIP_BOX = { minX: -1520, maxX: -860, minZ: -1150, maxZ: -560 };
+const VOID_U_ANCHOR_SITES = [
+  [-1270, -1130, -610, -560] // Cengkareng Business City (utara garis -560)
+];
+const SEAM_U_D_HORIZ = { axis: 'z', value: -740, min: -1340, max: -860 };
+const SEAM_U_D_VERT = { axis: 'x', value: -1340, min: -1150, max: -740 };
+const SEAM_U_C = { axis: 'z', value: -560, min: -1440, max: -860 };
+const SEAM_U_R = { axis: 'x', value: -860, min: -740, max: -560 };
+
+const VOID_V_CLIP_BOX = { minX: 520, maxX: 1330, minZ: -1360, maxZ: -1105 };
+const VOID_V_ANCHOR_SITES = [
+  [770, 890, -1290, -1175]   // Pelabuhan Tanjung Priok
+];
+const VOID_V_LEGACY_RECTS = [
+  [715, 995, -1325, -1195],  // Terminal Peti Kemas JICT & Priok
+  [730, 940, -1190, -1115]   // Kompleks Pergudangan Logistik Priok
+];
+const SEAM_V_J = { axis: 'z', value: -1105, min: 520, max: 1330 };
+const SEAM_V_E = { axis: 'x', value: 1330, min: -1360, max: -1105 };
+
+const getJakartaShorelineZ = (x) => {
+  const pts = JAKARTA_COASTLINE_OSM.shoreline;
+  let maxZ = -1050;
+  let found = false;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, az] = pts[i];
+    const [bx, bz] = pts[i + 1];
+    if ((ax <= x && x <= bx) || (bx <= x && x <= ax)) {
+      const dx = bx - ax;
+      const z = Math.abs(dx) < 1e-6 ? Math.max(az, bz) : az + ((bz - az) * (x - ax)) / dx;
+      if (!found || z > maxZ) {
+        maxZ = z;
+        found = true;
+      }
+    }
+  }
+  return maxZ;
+};
+
 // Jahit ujung utara rel Senen-Kemayoran bangun-tangan (255, -670) ke ujung
 // selatan dataset KRL Tanjung Priuk-Kemayoran (222,6, -615,2).
 const VOID_J_RAIL_CONNECTOR = [
@@ -832,6 +874,10 @@ export class CityScene {
     this.buildVoidSInfill();
     this.buildVoidTFabric();
     this.buildVoidTInfill();
+    this.buildVoidUFabric();
+    this.buildVoidUInfill();
+    this.buildVoidVFabric();
+    this.buildVoidVInfill();
     this.buildVoidBInfillAndIndustry();
     this.buildVoidBTransit();
     this.buildEastJakartaInfrastructure();
@@ -3303,8 +3349,30 @@ export class CityScene {
     // =========================================================================
     // 1. TATA AIR, WADUK RETENSI, DANAU SUNTER & TELUK JAKARTA
     // =========================================================================
-    // Laut Jawa & Perairan Teluk Jakarta
-    addWaterPlane(2200, 600, 350, -1350, 0.02);
+    // Laut Jawa & Perairan Teluk Jakarta (kontur garis pantai OSM + pulau reklamasi/pelabuhan)
+    const { shoreline, islands } = JAKARTA_COASTLINE_OSM;
+    const seaShape = new THREE.Shape();
+    seaShape.moveTo(-2900, -shoreline[0][1]);
+    for (let i = 0; i < shoreline.length; i++) {
+      seaShape.lineTo(shoreline[i][0], -shoreline[i][1]);
+    }
+    seaShape.lineTo(2900, -shoreline[shoreline.length - 1][1]);
+    seaShape.lineTo(2900, 2900);
+    seaShape.lineTo(-2900, 2900);
+    seaShape.closePath();
+    islands.forEach((isl) => {
+      if (isl.length < 3) return;
+      const holePts = isl.map(([ix, iz]) => new THREE.Vector2(ix, -iz));
+      if (!THREE.ShapeUtils.isClockWise(holePts)) holePts.reverse();
+      const hole = new THREE.Path();
+      hole.setFromPoints(holePts);
+      hole.closePath();
+      seaShape.holes.push(hole);
+    });
+    const seaGeo = new THREE.ShapeGeometry(seaShape);
+    seaGeo.rotateX(-Math.PI / 2);
+    seaGeo.translate(0, 0.02, 0);
+    waterGeos.push(seaGeo);
 
     // Tanggul Laut Pesisir & Seawall Breakwater
     seawallGeos.push(makeBox(330, 1.4, 4.5, -390, 0.7, -1045)); // Pluit - Sunda Kelapa
@@ -3356,13 +3424,7 @@ export class CityScene {
     addRoad(550.0, -900.0, 780.0, -900.0, 18, false); // Danau Sunter Utara (akses JIS)
     addRoad(550.0, -640.0, 780.0, -640.0, 16, false); // Danau Sunter Selatan
 
-    // Jaringan Jalan Pluit (Akses Waduk Pluit & Sunda Kelapa)
-    addRoad(-450.0, -900.0, -450.0, -1120.0, 16, false); // Pluit Raya
-    addRoad(-450.0, -1000.0, -205.0, -920.0, 16, false); // Pluit Selatan ke Lodan
-
-    // Jaringan Jalan Pelabuhan Tanjung Priok
-    addRoad(830.0, -1160.0, 830.0, -1260.0, 22, false); // Jl. Pelabuhan Raya
-    addRoad(720.0, -1220.0, 940.0, -1220.0, 20, false); // Ring Dermaga Kargo
+    // Jaringan Jalan Pluit & Pelabuhan Tanjung Priok (permukaan ditangani Void D, Void R, dan Void V OSM)
 
     // =========================================================================
     // 4. MERGE GEOMETRIES & ADD TO SCENE (Hanya 9 Draw Calls!)
@@ -11090,6 +11152,129 @@ export class CityScene {
         { minX: -845, maxX: -760, minZ: -520, maxZ: -450 }
       ],
       statsProp: 'voidTInfillStats'
+    });
+  }
+
+  buildVoidUFabric() {
+    this.buildVoidOsmFabric({
+      prefix: 'voidu',
+      dataset: VOID_U_OSM,
+      anchorSites: VOID_U_ANCHOR_SITES,
+      excludeToll: false,
+      roadSeams: [
+        { a: VOID_D_OSM.roads, b: VOID_U_OSM.roads, seam: SEAM_U_D_HORIZ },
+        { a: VOID_U_OSM.roads, b: VOID_D_OSM.roads, seam: SEAM_U_D_VERT },
+        { a: VOID_U_OSM.roads, b: VOID_C_OSM.roads, seam: SEAM_U_C },
+        { a: VOID_U_OSM.roads, b: VOID_R_OSM.roads, seam: SEAM_U_R }
+      ],
+      waterSeams: [
+        { a: VOID_D_OSM.waterways, b: VOID_U_OSM.waterways, seam: SEAM_U_D_HORIZ },
+        { a: VOID_U_OSM.waterways, b: VOID_D_OSM.waterways, seam: SEAM_U_D_VERT },
+        { a: VOID_U_OSM.waterways, b: VOID_C_OSM.waterways, seam: SEAM_U_C },
+        { a: VOID_U_OSM.waterways, b: VOID_R_OSM.waterways, seam: SEAM_U_R }
+      ],
+      lampRoads: [
+        'Jalan Daan Mogot',
+        'Jalan Lingkar Barat',
+        'Jalan Kapuk Pulo',
+        'Jalan Tol Lingkar Luar Jakarta',
+        'Jalan Taman Surya Boulevard',
+        'Jalan Bumi Cengkareng Indah',
+        'Jalan Pedongkelan Raya',
+        'Jalan Bambu Larangan',
+        'Jalan Kemuning Raya',
+        'Jalan Bangun Nusa Raya'
+      ],
+      treeRoadNames: ['Jalan Lingkar Barat', 'Jalan Taman Surya Boulevard', 'Jalan Daan Mogot', 'Jalan Kapuk Pulo'],
+      treeWaterRegex: /Cengkareng|Angke|Mookervaart|Kamal/,
+      statsProp: 'voidUOsmStats'
+    });
+  }
+
+  buildVoidUInfill() {
+    this.buildVoidDenseInfill({
+      prefix: 'voidu',
+      dataset: VOID_U_OSM,
+      clipBox: VOID_U_CLIP_BOX,
+      insideFn: (x, z, r) => !(x + r > -1352 && z - r < -728),
+      anchorSites: VOID_U_ANCHOR_SITES,
+      legacyRects: [],
+      landmarkIds: ['cengkareng-business-city'],
+      borderBuffers: { left: 12, right: 12, top: 12, bottom: 12 },
+      shophouseRoads: new Set([
+        'Jalan Daan Mogot',
+        'Jalan Lingkar Barat',
+        'Jalan Kapuk Pulo',
+        'Jalan Taman Surya Boulevard',
+        'Jalan Bumi Cengkareng Indah',
+        'Jalan Pedongkelan Raya',
+        'Jalan Bambu Larangan',
+        'Jalan Kemuning Raya',
+        'Jalan Bangun Nusa Raya'
+      ]),
+      warehouseZones: [
+        { minX: -1480, maxX: -1365, minZ: -860, maxZ: -640 },
+        { minX: -1290, maxX: -1150, minZ: -710, maxZ: -590 }
+      ],
+      statsProp: 'voidUInfillStats'
+    });
+  }
+
+  buildVoidVFabric() {
+    this.buildVoidOsmFabric({
+      prefix: 'voidv',
+      dataset: VOID_V_OSM,
+      anchorSites: VOID_V_ANCHOR_SITES,
+      excludeToll: false,
+      roadSeams: [
+        { a: VOID_V_OSM.roads, b: VOID_J_OSM.roads, seam: SEAM_V_J },
+        { a: VOID_V_OSM.roads, b: VOID_E_OSM.roads, seam: SEAM_V_E }
+      ],
+      waterSeams: [
+        { a: VOID_V_OSM.waterways, b: VOID_J_OSM.waterways, seam: SEAM_V_J },
+        { a: VOID_V_OSM.waterways, b: VOID_E_OSM.waterways, seam: SEAM_V_E }
+      ],
+      lampRoads: [
+        'Jalan Jampea',
+        'Jalan Yos Sudarso',
+        'Jalan Raya Cilincing Koja',
+        'Jalan Enggano',
+        'Jalan Raya Pelabuhan',
+        'Jalan Sulawesi',
+        'Jalan Deli',
+        'Jalan Warakas Raya',
+        'Jalan Tol Akses Tanjung Priok'
+      ],
+      treeRoadNames: ['Jalan Enggano', 'Jalan Yos Sudarso', 'Jalan Jampea'],
+      treeWaterRegex: /Sunter|Kali/,
+      statsProp: 'voidVOsmStats'
+    });
+  }
+
+  buildVoidVInfill() {
+    this.buildVoidDenseInfill({
+      prefix: 'voidv',
+      dataset: VOID_V_OSM,
+      clipBox: VOID_V_CLIP_BOX,
+      insideFn: (x, z, r) => z - r > getJakartaShorelineZ(x) + 8,
+      anchorSites: VOID_V_ANCHOR_SITES,
+      legacyRects: VOID_V_LEGACY_RECTS,
+      landmarkIds: ['tanjung-priok'],
+      borderBuffers: { left: 12, right: 12, top: 8, bottom: 12 },
+      shophouseRoads: new Set([
+        'Jalan Jampea',
+        'Jalan Yos Sudarso',
+        'Jalan Raya Cilincing Koja',
+        'Jalan Enggano',
+        'Jalan Raya Pelabuhan',
+        'Jalan Sulawesi',
+        'Jalan Deli',
+        'Jalan Warakas Raya'
+      ]),
+      warehouseZones: [
+        { minX: 1020, maxX: 1220, minZ: -1260, maxZ: -1125 }
+      ],
+      statsProp: 'voidVInfillStats'
     });
   }
 

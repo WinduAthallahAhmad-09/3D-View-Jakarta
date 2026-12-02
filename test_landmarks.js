@@ -10135,7 +10135,48 @@ assert.ok(citySceneContent.includes('this.buildVoidTInfill()'), 'CityScene missi
 assert.ok(citySceneContent.includes("const SEAM_T_CORE = { axis: 'x', value: -650, min: -493, max: 535 };"), 'CityScene missing SEAM_T_CORE');
 assert.ok(citySceneContent.includes("const SEAM_T_I = { axis: 'z', value: 535, min: -860, max: -650 };"), 'CityScene missing SEAM_T_I');
 
-console.log(`✅ All 143 landmarks, Quick Wins, Jakarta Timur, Void A, Tahap 1-4 Void B, Tahap 1-4 Void C, Void D Tahap 1-4, Void E Tahap 1-4, F4 Tahap 1-3, Material Malam Void C/D/E, Label Transit Void C/D, Atap Infill Void B/C/D/E, Peron KBN Cakung, Malam Mall Kelapa Gading, PJU Malam Distrik, Material Malam Badan Air, PJU Gabungan Void B/C/D/E, Void F Tahap 1, Void F Tahap 2, Void F Tahap 3, Void F Tahap 4, Viaduk LRT Cibubur, Void G Tahap 1, Void G Tahap 2, Void G Tahap 3, Void G Tahap 4, Visual P1, Visual P2, Retrofit Infill Jakarta Timur, Sambungan Air KBT-Void E, Kamera DPR/MPR, Void H Tahap 1, Void H Tahap 2, Void H Tahap 3, Void H Tahap 4, Void I Tahap 1, Void I Tahap 2, Void I Tahap 3, Void I Tahap 4, Void I Tahap 5, Void I Tahap 6, Void I Tahap 7, Void I Tahap 8, Void I Tahap 9, Void I Tahap 10, Void I Tahap 11, Void J Tahap 1, Void J Tahap 2, Void J Tahap 3, Void J Tahap 4, P2 Visual Void J, Void J Tahap 5, Void K Tahap 1, Void K Tahap 2, Void K Tahap 3, Void K Tahap 4, Jahitan S1-S3, Void L Tahap 1, Void L Tahap 2, Void L Tahap 3, Void L Tahap 4, Void M Tahap 1, Void M Tahap 2, Void M Tahap 3, Void M Tahap 4, P5 Kosmetik Kanopi Halte, P6 Fakta Anchor Inti, P7 Kosmetik Dek Jembatan, P8 Kosmetik Kanopi Stasiun-Terminal + P9 Jahitan Jalan Selaras + Void N Tahap 1 + Void N Tahap 2 + Void O Tahap 1 + Void O Tahap 2 + Void P + Void Q + Void R + Void S + Void T + ProceduralBuilder Module COMPLETED SUCCESSFULLY! (${assertionCount} assertions)`);
+// Check 124: Void U — Fabric Extension U (Cengkareng-Kapuk Selatan-Pegadungan-Kamal)
+const voidUDatasetFile = new URL('./src/data/void_u_osm.js', import.meta.url);
+assert.ok(fs.existsSync(voidUDatasetFile), 'Void U OSM dataset src/data/void_u_osm.js is missing');
+const { VOID_U_OSM } = await import('./src/data/void_u_osm.js');
+assert.ok(VOID_U_OSM.meta.source.includes('OpenStreetMap'), 'Void U dataset missing OSM attribution');
+assert.deepStrictEqual(
+  VOID_U_OSM.meta.clipBox,
+  { minX: -1520, maxX: -860, minZ: -1150, maxZ: -560 },
+  'Void U clipBox mismatch'
+);
+assert.ok(VOID_U_OSM.roads.length >= 300, 'Void U must include extracted OSM streets');
+assert.ok(citySceneContent.includes('this.buildVoidUFabric()'), 'CityScene missing buildVoidUFabric call');
+assert.ok(citySceneContent.includes('this.buildVoidUInfill()'), 'CityScene missing buildVoidUInfill call');
+assert.ok(citySceneContent.includes("const SEAM_U_C = { axis: 'z', value: -560, min: -1440, max: -860 };"), 'CityScene missing SEAM_U_C');
+assert.ok(citySceneContent.includes("const SEAM_U_R = { axis: 'x', value: -860, min: -740, max: -560 };"), 'CityScene missing SEAM_U_R');
+
+// Check 125: Void V — Fabric Extension V (Pelabuhan Tanjung Priok-JICT-Koja Utara-Kalibaru)
+const voidVDatasetFile = new URL('./src/data/void_v_osm.js', import.meta.url);
+assert.ok(fs.existsSync(voidVDatasetFile), 'Void V OSM dataset src/data/void_v_osm.js is missing');
+const { VOID_V_OSM } = await import('./src/data/void_v_osm.js');
+assert.ok(VOID_V_OSM.meta.source.includes('OpenStreetMap'), 'Void V dataset missing OSM attribution');
+assert.deepStrictEqual(
+  VOID_V_OSM.meta.clipBox,
+  { minX: 520, maxX: 1330, minZ: -1360, maxZ: -1105 },
+  'Void V clipBox mismatch'
+);
+assert.ok(VOID_V_OSM.roads.length >= 300, 'Void V must include extracted OSM streets');
+assert.ok(citySceneContent.includes('this.buildVoidVFabric()'), 'CityScene missing buildVoidVFabric call');
+assert.ok(citySceneContent.includes('this.buildVoidVInfill()'), 'CityScene missing buildVoidVInfill call');
+assert.ok(citySceneContent.includes("const SEAM_V_J = { axis: 'z', value: -1105, min: 520, max: 1330 };"), 'CityScene missing SEAM_V_J');
+assert.ok(citySceneContent.includes("const SEAM_V_E = { axis: 'x', value: 1330, min: -1360, max: -1105 };"), 'CityScene missing SEAM_V_E');
+
+// Check 126: Kontur Garis Pantai Teluk Jakarta OSM
+const coastlineFile = new URL('./src/data/jakarta_coastline.js', import.meta.url);
+assert.ok(fs.existsSync(coastlineFile), 'Jakarta coastline dataset src/data/jakarta_coastline.js is missing');
+const { JAKARTA_COASTLINE_OSM } = await import('./src/data/jakarta_coastline.js');
+assert.ok(Array.isArray(JAKARTA_COASTLINE_OSM.shoreline) && JAKARTA_COASTLINE_OSM.shoreline.length >= 150, 'Coastline missing shoreline polyline');
+assert.ok(Array.isArray(JAKARTA_COASTLINE_OSM.islands) && JAKARTA_COASTLINE_OSM.islands.length >= 4, 'Coastline missing reclamation/harbor islands');
+assert.ok(citySceneContent.includes('JAKARTA_COASTLINE_OSM'), 'CityScene missing JAKARTA_COASTLINE_OSM usage');
+assert.ok(citySceneContent.includes('getJakartaShorelineZ('), 'CityScene missing getJakartaShorelineZ coastline helper');
+
+console.log(`✅ All 143 landmarks, Quick Wins, Jakarta Timur, Void A, Tahap 1-4 Void B, Tahap 1-4 Void C, Void D Tahap 1-4, Void E Tahap 1-4, F4 Tahap 1-3, Material Malam Void C/D/E, Label Transit Void C/D, Atap Infill Void B/C/D/E, Peron KBN Cakung, Malam Mall Kelapa Gading, PJU Malam Distrik, Material Malam Badan Air, PJU Gabungan Void B/C/D/E, Void F Tahap 1, Void F Tahap 2, Void F Tahap 3, Void F Tahap 4, Viaduk LRT Cibubur, Void G Tahap 1, Void G Tahap 2, Void G Tahap 3, Void G Tahap 4, Visual P1, Visual P2, Retrofit Infill Jakarta Timur, Sambungan Air KBT-Void E, Kamera DPR/MPR, Void H Tahap 1, Void H Tahap 2, Void H Tahap 3, Void H Tahap 4, Void I Tahap 1, Void I Tahap 2, Void I Tahap 3, Void I Tahap 4, Void I Tahap 5, Void I Tahap 6, Void I Tahap 7, Void I Tahap 8, Void I Tahap 9, Void I Tahap 10, Void I Tahap 11, Void J Tahap 1, Void J Tahap 2, Void J Tahap 3, Void J Tahap 4, P2 Visual Void J, Void J Tahap 5, Void K Tahap 1, Void K Tahap 2, Void K Tahap 3, Void K Tahap 4, Jahitan S1-S3, Void L Tahap 1, Void L Tahap 2, Void L Tahap 3, Void L Tahap 4, Void M Tahap 1, Void M Tahap 2, Void M Tahap 3, Void M Tahap 4, P5 Kosmetik Kanopi Halte, P6 Fakta Anchor Inti, P7 Kosmetik Dek Jembatan, P8 Kosmetik Kanopi Stasiun-Terminal + P9 Jahitan Jalan Selaras + Void N Tahap 1 + Void N Tahap 2 + Void O Tahap 1 + Void O Tahap 2 + Void P + Void Q + Void R + Void S + Void T + Void U + Void V + Coastline + ProceduralBuilder Module COMPLETED SUCCESSFULLY! (${assertionCount} assertions)`);
 
 
 
