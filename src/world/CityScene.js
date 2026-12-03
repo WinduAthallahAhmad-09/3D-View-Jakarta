@@ -3412,19 +3412,13 @@ export class CityScene {
     // =========================================================================
     // 3. JARINGAN JALAN ARTERI UTAMA PESISIR (GROUND LEVEL)
     // =========================================================================
-    // Jl. RE Martadinata & Jl. Lodan Raya (segmen Pluit-Ancol Barat ditangani Void D & Void R OSM)
-    addRoad(60.0, -923.0, 530.0, -935.0, 22, true, 2.5); // Depan JIS & Ancol
-    addRoad(530.0, -935.0, 830.0, -1160.0, 22, true, 2.5); // Menuju Tanjung Priok
+    // Jl. RE Martadinata & Jl. Lodan Raya (permukaan ditangani Void D, Void R, Void J, dan Void V OSM)
 
-    // Perpanjangan Boulevard Benyamin Sueb (Kemayoran - Ancol / Laut; pangkal selatan ditangani Void R OSM)
-    addRoad(267.2, -615.0, 267.2, -925.0, 24, true, 3.5);
+    // Perpanjangan Boulevard Benyamin Sueb (permukaan ditangani Void R & Void J OSM)
 
     // Jl. Boulevard Raya Kelapa Gading & Jl. Boulevard Barat Raya (permukaan ditangani Void J & Void S OSM)
 
-    // Jaringan Jalan Danau Sunter (Sunter Barat, Utara & Selatan)
-    addRoad(550.0, -640.0, 550.0, -900.0, 16, false); // Danau Sunter Barat
-    addRoad(550.0, -900.0, 780.0, -900.0, 18, false); // Danau Sunter Utara (akses JIS)
-    addRoad(550.0, -640.0, 780.0, -640.0, 16, false); // Danau Sunter Selatan
+    // Jaringan Jalan Danau Sunter (permukaan ditangani Void J OSM)
 
     // Jaringan Jalan Pluit & Pelabuhan Tanjung Priok (permukaan ditangani Void D, Void R, dan Void V OSM)
 
@@ -3672,8 +3666,7 @@ export class CityScene {
     // =========================================================================
     // 4. POROS ARTERI UTAMA JAKARTA BARAT
     // =========================================================================
-    // A. Jl. Daan Mogot (segmen Pesing - Kedoya X=-860..-650 ditangani Void T OSM)
-    addRoad(-860, -434, -1250, -450, 24, true, 3.5); // Taman Kota ke Cengkareng / Daan Mogot Barat
+    // A. Jl. Daan Mogot (permukaan ditangani Core OSM, Void T, Void C, dan Void B OSM)
 
     // Flyover Pesing (Jembatan Layang Perlintasan Rel Pesing H=5.5m)
     addCurvedRamp(-580, -415, 0.8, -650, -420, 5.5, 11.0);
@@ -3681,30 +3674,16 @@ export class CityScene {
 
     // B. Koridor Jalan Panjang (Arteri Poros Utara-Selatan Kebon Jeruk; permukaan & Jl. Perjuangan ditangani Void T OSM)
 
-    // C. Jl. Puri Indah Raya & Boulevard Kembangan (Ring Sentra Primer Barat)
-    addRoad(-1040, -85, -1185, -75, 22, true, 3.0);   // Akses Interchange Kembangan ke Lippo Mall Puri
-    addRoad(-1185, -75, -1185, -160, 20, false);      // Sisi Barat Lippo Mall Puri & The St. Moritz
-    addRoad(-1185, -160, -1010, -160, 22, true, 3.0); // Boulevard Kembangan Selatan
-    addRoad(-1010, -160, -1010, -80, 20, false);       // Sisi Timur Puri Indah Mall
-    addRoad(-1010, -80, -1040, -85, 22, true, 3.0);   // Jl. Puri Agung ke Walikota Jakbar
-    addRoad(-1040, -85, -1040, -30, 20, false);        // Akses Gerbang Kantor Walikota Jakarta Barat
+    // C. Jl. Puri Indah Raya & Boulevard Kembangan (permukaan ditangani Void C OSM)
 
     // D. Koridor Pecinan Bersejarah Glodok (permukaan Jl. Pancoran, Gajah Mada, Mangga Besar ditangani Void R OSM)
 
-    // E. Jaringan Jalan Sekunder & Penghubung Void A (segmen X=-860..-650 ditangani Void T OSM)
+    // E. Jaringan Jalan Sekunder & Penghubung Void A (permukaan ditangani Void T & Void C OSM)
     // 1. Jl. Greenville Raya & Jl. Taman Ratu Indah (permukaan ditangani Void T OSM)
-
-    // 2. Jl. Kedoya Raya & Sunrise Garden (Kedoya Baru -> Puri Kencana)
-    addRoad(-860, -240, -950, -220, 16, true, 2.0); // Sunrise Garden ke Puri Kencana
-
-    // 3. Jl. Pos Pengumben Raya (Kebon Jeruk barat -> Joglo)
-    addRoad(-860, 210, -1040, 210, 20, true, 2.5); // Batas barat Void T ke Joglo / Srengseng
-
-    // 4. Jl. Perjuangan & Akses Underpass Tol Kebon Jeruk
-    addRoad(-860, -45, -920, -45, 16, false); // Akses barat gerbang tol Kebon Jeruk ke Kedoya Selatan
-
+    // 2. Jl. Kedoya Raya & Sunrise Garden (permukaan ditangani Void T & Void C OSM)
+    // 3. Jl. Pos Pengumben Raya (permukaan ditangani Void T & Void C OSM)
+    // 4. Jl. Perjuangan & Akses Underpass Tol Kebon Jeruk (permukaan ditangani Void T & Void C OSM)
     // 5. Jl. Kebon Jeruk Raya / Kemanggisan Ilir (Sukabumi Utara -> Jl. Panjang; ditangani Void T OSM)
-
     // 6. Akses Lingkar Taman Cattleya & Simpang Tomang Barat (permukaan ditangani Core OSM S. Parman)
 
     // =========================================================================
@@ -4028,11 +4007,9 @@ export class CityScene {
     // =========================================================================
     // A. Koridor Jl. Matraman Raya -> Jl. Jatinegara Barat/Timur -> Jl. Otista -> Cawang (permukaan Cawang-Otista ditangani VOID_Q_OSM)
 
-    // B. Koridor Jl. Pemuda & Jl. Pramuka (Poros Rawamangun ke Matraman)
-    addRoad(945, -57, 1350, -30, 22, true, 3.0);  // Jl. Pemuda Timur (Menuju Pulogadung)
+    // B. Koridor Jl. Pemuda & Jl. Pramuka (permukaan ditangani Void N & Void F OSM)
 
-    // C. Koridor Jl. Kolonel Sugiono & Jl. Basuki Rahmat (Casablanca Timur / Non-Tol)
-    addRoad(850, 520, 1200, 520, 22, true, 3.0);  // Jl. Kolonel Sugiono (Cipinang ke Duren Sawit)
+    // C. Koridor Jl. Kolonel Sugiono & Jl. Basuki Rahmat (permukaan ditangani Void N & Void F OSM)
 
     // Flyover Cipinang (Jembatan Layang Non-Tol di atas perlintasan rel/simpang)
     addCurvedRamp(800, 520, 0.8, 870, 520, 6.0, 11.0);
@@ -4040,10 +4017,7 @@ export class CityScene {
 
     // D. Koridor Jl. DI Panjaitan & Jl. Mayjen Sutoyo (selatan z=560 ditangani VOID_Q_OSM; bagian utara ke Kebon Nanas via Void N)
 
-    // E. Koridor Jl. Raya Pondok Gede & Akses Halim / TMII / Lubang Buaya (mulai tepi timur Void Q x=960 agar tidak memotong landasan Halim)
-    addRoad(960, 1070, 1182, 1324, 18, false);    // Tepian Pondok Gede ke Monumen Pancasila Sakti
-    addRoad(1182, 1324, 1040, 1551, 18, false);   // Monumen Pancasila Sakti ke Gerbang TMII
-    addRoad(1040, 1551, 1040, 1480, 20, true, 2.5); // Jl. Raya Taman Mini ke Akses Tol Jagorawi
+    // E. Koridor Jl. Raya Pondok Gede & Akses Halim / TMII / Lubang Buaya (permukaan ditangani Void M & Void G OSM)
 
     // =========================================================================
     // 7. TATA AIR & KANAL PENGENDALI BANJIR JAKARTA TIMUR
@@ -20192,7 +20166,7 @@ export class CityScene {
 
     const anchorExclusions = [
       [-1165, -1055, -1335, -1245], // PIK Avenue
-      [-1192, -1068, -1455, -1343], // Pantai Maju PIK
+      [-1204, -1056, -1462, -1334], // Pantai Maju PIK
       [-1037, -913, -1287, -1183],  // TWA Angke Kapuk
       [-1277, -1183, -1252, -1178], // Kampung Nelayan Kamal Muara
       [-630, -526, -852, -778],     // Teluk Gong
@@ -21181,7 +21155,7 @@ export class CityScene {
     const landmarkExclusions = [
       { id: 'terminal-bus-kalideres', x: -1320, z: -450, halfX: 48, halfZ: 40 },
       { id: 'daan-mogot-mall', x: -1260, z: -460, halfX: 47, halfZ: 42 },
-      { id: 'rsud-cengkareng', x: -1140, z: -520, halfX: 45, halfZ: 40 },
+      { id: 'rsud-cengkareng', x: -1140, z: -520, halfX: 54, halfZ: 50 },
       { id: 'stasiun-rawa-buaya-hub', x: -1050, z: -446, halfX: 52, halfZ: 34 },
       { id: 'danau-rawa-buaya', x: -1080, z: -400, halfX: 49, halfZ: 44 },
       { id: 'cengkareng-business-city', x: -1200, z: -560, halfX: 49, halfZ: 42 }
