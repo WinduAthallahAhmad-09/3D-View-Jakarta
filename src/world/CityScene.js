@@ -102,6 +102,7 @@ const isOnSeamLine = (x, z, seam) =>
   (seam.axis === 'x' ? z : x) <= seam.max;
 
 const collectSeamConnectors = (sideA, sideB, seam, maxGap, skipNames = []) => {
+  if (!Array.isArray(sideA) || !Array.isArray(sideB) || sideA.length === 0 || sideB.length === 0) return [];
   const connectors = [];
   const seen = new Set();
   const visit = (features, neighbours) => {
@@ -197,6 +198,7 @@ const crossesIntermediateRoad = (from, to, features) => {
 // Jalan dipasangkan menurut kelanjutan tangen, bukan kedekatan lajur paralel.
 // Waterway tetap memakai collectSeamConnectors tanpa aturan arah/ownership ini.
 const collectRoadSeamConnectors = (sideA, sideB, seam, maxGap) => {
+  if (!Array.isArray(sideA) || !Array.isArray(sideB) || sideA.length === 0 || sideB.length === 0) return [];
   const minForwardDot = Math.SQRT1_2; // Maksimal belokan 45 derajat pada setiap ujung.
   const angleEpsilon = 1e-9; // Batas 45 derajat inklusif; selisih pembulatan dot tidak menolak.
   const pointKey = (p) => p.map(v => Math.round(v * 1e6)).join(',');
@@ -11097,7 +11099,6 @@ export class CityScene {
       ],
       waterSeams: [
         { a: VOID_T_OSM.seamCore.waterways, b: VOID_T_OSM.waterways, seam: SEAM_T_CORE },
-        { a: VOID_C_OSM.waterways, b: VOID_T_OSM.waterways, seam: SEAM_T_C },
         { a: VOID_R_OSM.waterways, b: VOID_T_OSM.waterways, seam: SEAM_T_R },
         { a: VOID_T_OSM.waterways, b: VOID_I_OSM.waterways, seam: SEAM_T_I }
       ],
@@ -11170,7 +11171,6 @@ export class CityScene {
       waterSeams: [
         { a: VOID_D_OSM.waterways, b: VOID_U_OSM.waterways, seam: SEAM_U_D_HORIZ },
         { a: VOID_U_OSM.waterways, b: VOID_D_OSM.waterways, seam: SEAM_U_D_VERT },
-        { a: VOID_U_OSM.waterways, b: VOID_C_OSM.waterways, seam: SEAM_U_C },
         { a: VOID_U_OSM.waterways, b: VOID_R_OSM.waterways, seam: SEAM_U_R }
       ],
       lampRoads: [
